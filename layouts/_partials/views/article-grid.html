@@ -1,0 +1,9 @@
+{{/* Featured cards: the kit's card, with one fix. The card shows the first author, but for authors
+     without a file in data/authors/ it prints the URL form of the name ("jianuo-shen"), so put
+     the name from the paper's front matter back ("Jianuo Shen"). */}}
+{{- $card := partial "views/card.html" . -}}
+{{- with .item.Params.authors -}}
+  {{- $name := index . 0 -}}
+  {{- $card = replace $card (printf ">%s</span>" (urlize $name)) (printf ">%s</span>" (htmlEscape $name)) -}}
+{{- end -}}
+{{- $card | safeHTML -}}

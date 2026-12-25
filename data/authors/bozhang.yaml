@@ -1,0 +1,103 @@
+schema: hugoblox/author/v1
+slug: bozhang
+is_owner: true
+name:
+  display: Bo Zhang
+  # Shown once, under the name in the home page hero (author lists use `display`)
+  pronunciation: 张博
+  given: Bo
+  family: Zhang
+role: Assistant Professor
+bio: |
+  Bo Zhang is an assistant professor in the [Department of Computer Science](https://www.mtu.edu/cs/) at Michigan Technological University. His research aims to make scientific software and workflows fast and portable across heterogeneous supercomputers. His work to date has centered on I/O abstractions for in-situ workflows on GPU-dense supercomputers. More recently, he has been building LLM-based agents that translate parallel scientific code between programming models such as CUDA, OpenMP, and SYCL. His interests also include extreme-scale data management, the edge-cloud-HPC continuum, and digital twin workflows.
+
+  Before joining Michigan Tech, he was a postdoctoral research associate in the Scientific Computing and Imaging (SCI) Institute at the University of Utah, where he also received his Ph.D. in Computer Science in 2024 under the supervision of [Prof. Manish Parashar](https://www.manishparashar.org/). He received his bachelor's degree in telecommunication engineering from Beijing University of Posts and Telecommunications in 2018.
+
+affiliations:
+  - name: Michigan Technological University
+    url: https://www.mtu.edu/
+
+links:
+  - icon: at-symbol
+    url: mailto:bo.zhang@mtu.edu
+    label: E-mail Me
+  - icon: academicons/google-scholar
+    url: https://scholar.google.com/citations?user=MiRXDGYAAAAJ&hl=en
+    label: Google Scholar
+  - icon: brands/github
+    url: https://github.com/bozhang-hpc
+    label: GitHub
+  - icon: brands/linkedin
+    url: https://www.linkedin.com/in/bo-zhang-a31470176/
+    label: LinkedIn
+  - icon: academicons/cv
+    url: https://www.bozhang-hpc.com/cv/BoZhang_CV.pdf
+    label: CV
+
+interests:
+  - High-Performance Computing
+  - Exascale Data Management
+  - LLM-Based Code Translation
+  - Edge-Cloud-HPC Continuum
+  - Digital Twin Workflows
+
+# `year` is shown on the home page; `end` is shown on the Experience page timeline.
+education:
+  - degree: Ph.D. in Computer Science
+    institution: The University of Utah
+    year: "2024"
+    end: "2024"
+  - degree: B.E. in Telecommunication Engineering
+    institution: Beijing University of Posts and Telecommunications
+    year: "2018"
+    end: "2018"
+
+# Logos live in assets/media/icons/custom/ and are referenced as `custom/<file name>`.
+experience:
+  - role: Assistant Professor
+    org: Michigan Technological University
+    start: 2025-08-11
+    icon: custom/MichiganTech-logo
+    summary: Houghton, Michigan
+  - role: Post-Doctoral Research Associate
+    org: Scientific Computing and Imaging Institute, The University of Utah
+    start: 2024-04-16
+    end: 2025-08-01
+    icon: custom/SCI-logo
+    summary: Salt Lake City, Utah
+  - role: Graduate Teaching & Research Assistant
+    org: The University of Utah
+    start: 2022-01-01
+    end: 2024-04-15
+    icon: custom/UU-logo
+    summary: |
+      Salt Lake City, Utah
+
+      Collaborate with Sandia National Lab, Oak Ridge National Lab and NASA.
+  - role: Intern, Neural Processor Lab Research Scientist
+    org: Samsung Semiconductor, Inc.
+    start: 2023-05-15
+    end: 2023-08-04
+    icon: custom/Samsung-logo
+    summary: San Jose, California
+  - role: Research Engineering/Scientist Professional
+    org: Texas Advanced Computing Center
+    start: 2022-05-21
+    end: 2022-08-15
+    icon: custom/TACC-logo
+    summary: Austin, Texas
+  - role: Summer Internships in Parallel Computational Science
+    org: National Center for Atmospheric Research
+    start: 2021-05-21
+    end: 2021-07-31
+    icon: custom/CISL-logo
+    summary: Boulder, Colorado
+  - role: Graduate Teaching & Research Assistant
+    org: Rutgers University–New Brunswick
+    start: 2018-08-26
+    end: 2021-12-31
+    icon: custom/Rutgers-logo
+    summary: |
+      Piscataway, New Jersey
+
+      Collaborate with Sandia National Lab. (Transfer to The University of Utah with my advisor, Dr. Manish Parashar.)

@@ -1,0 +1,15 @@
+{{/* Teaching page list item (a collection block with `view: course`, in content/teaching/_index.md),
+     based on https://zhaozhang.github.io/teaching/: the title ("<number>: <name> – <term>") links to
+     the course page, followed by that page's summary, i.e. everything above <!--more--> (the
+     description), then the kind of course (`course_type`) and any `links` as buttons. */}}
+{{ $item := .item }}
+<article class="course-item">
+  <h2 class="course-title"><a href="{{ $item.RelPermalink }}">{{ $item.Title }}</a></h2>
+  <div class="course-summary prose prose-slate dark:prose-invert max-w-none">{{ $item.Summary }}</div>
+  {{ if or $item.Params.course_type $item.Params.links }}
+  <div class="course-links">
+    {{ with $item.Params.course_type }}<span class="course-type">{{ . }}</span>{{ end }}
+    {{ with $item.Params.links }}{{ partial "page_links" (dict "page" $item "is_list" 1) }}{{ end }}
+  </div>
+  {{ end }}
+</article>

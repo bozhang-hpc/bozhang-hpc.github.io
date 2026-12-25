@@ -1,0 +1,419 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Michigan Tech gold/black adjustments
+   Brand rule: black text on gold, gold text on black.
+
+   Light mode: keep gold for tints and fills (shades 50–500), but remap the
+   darker shades (600–950) of both golds, which the theme uses for text, icons
+   and solid buttons, to MTU Dark Grey → Black so text on white stays readable.
+   ────────────────────────────────────────────────────────────────────────── */
+html:not(.dark) {
+  --hb-primary-600-rgb: 69 70 70;   /* MTU Dark Grey #454646 */
+  --hb-primary-700-rgb: 51 51 51;
+  --hb-primary-800-rgb: 34 34 34;
+  --hb-primary-900-rgb: 17 17 17;
+  --hb-primary-950-rgb: 0 0 0;      /* MTU Black */
+  --hb-secondary-600-rgb: 69 70 70;
+  --hb-secondary-700-rgb: 51 51 51;
+  --hb-secondary-800-rgb: 34 34 34;
+  --hb-secondary-900-rgb: 17 17 17;
+  --hb-secondary-950-rgb: 0 0 0;
+}
+
+/* Links in body text: gold underline instead of a pale tint */
+.prose a {
+  text-decoration-color: var(--color-primary-500);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  background-color: var(--color-primary-500);
+  color: #000;
+}
+.dark .prose-invert a { text-decoration-color: var(--color-primary-500); }
+.dark .prose-invert a:hover { background-color: transparent; color: var(--color-primary-400); }
+
+/* Gradient call-to-action buttons (Download CV, Get directions):
+   solid MTU Gold with black text in both modes */
+a.bg-gradient-to-r.from-primary-600.to-secondary-600 {
+  background-image: none;
+  background-color: var(--color-primary-500);
+  color: #000;
+}
+a.bg-gradient-to-r.from-primary-600.to-secondary-600:hover {
+  background-color: var(--color-secondary-500);
+}
+
+/* "Prospective Students" callout */
+.mtu-callout {
+  border-left: 4px solid var(--color-primary-500);
+  background: rgb(var(--hb-primary-100-rgb));
+  color: #000;
+  padding: 0.25rem 1.25rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+}
+.dark .mtu-callout {
+  background: rgb(255 205 0 / 0.08);
+  color: var(--color-primary-300);
+}
+.dark .mtu-callout a { color: var(--color-primary-300); }
+
+/* Experience timeline: larger white badges so organization logos stay legible */
+#experience .group > .absolute .relative.w-8.h-8 {
+  width: 3rem; height: 3rem; margin-left: -0.5rem; margin-top: -0.5rem;
+  background: #fff; border-color: var(--color-primary-500);
+}
+#experience .group > .absolute .absolute.w-8.h-8 {
+  width: 3rem; height: 3rem; margin-left: -0.5rem; margin-top: -0.5rem;
+}
+#experience .group > .absolute .relative.w-8.h-8 > svg { width: 2.1rem; height: 2.1rem; color: #000; }
+
+/* Top menu: the bar is black in both modes, so the current page's tab is gold and the tab under the
+   pointer light gold. (The kit uses light gold in dark mode only; its light-mode color is too dark for
+   a black bar.) Pages inside a section, such as a paper, are handled in
+   layouts/_partials/hooks/head-end/menu-section.html. */
+.nav-link.active { color: var(--color-primary-500); }
+.nav-link:hover { color: var(--color-primary-300); }
+
+/* Footer: the kit defines the theme pack's footer colors (--hb-color-footer-*)
+   but never applies them, so do it here to get a black MTU footer in both modes */
+.page-footer {
+  background-color: var(--hb-color-footer-bg);
+  color: var(--hb-color-footer-fg);
+  margin-top: 6rem;
+}
+.page-footer footer { color: inherit; margin-top: 0; padding-top: 2rem; }
+.page-footer footer a { color: inherit; }
+/* Hide the kit's "Build your site" button; the "Made with Hugo Blox" credit beside it stays */
+.page-footer [data-hbx="poweredby_cta"] { display: none; }
+
+/* Map pin: MTU Black (the map tiles are light in both modes) */
+:root { --map-pin-color: #000000; }
+
+/* Project cards and featured images: the project figures are logos/diagrams with
+   transparent backgrounds, so show them on white (also in dark mode) and drop the
+   dark gradient that the portfolio cards lay over photos */
+#projects article > .relative.h-48 { background-color: #fff; }
+#projects article > .relative.h-48 > .bg-gradient-to-t { display: none; }
+img.featured-image { background-color: #fff; border-radius: 0.75rem; }
+/* Course pages: their pictures are gold shapes on a transparent background, so no white box behind them */
+img.featured-image[src^="/teaching/"] { background: none; border-radius: 0; }
+/* Project pages: cut the blank margin above and below the logos, so the description starts higher up */
+img.featured-image[src^="/projects/"] { aspect-ratio: 2 / 1; object-fit: cover; }
+/* Both: less space around the picture, and no wider than the text (65ch at the text's 1.25rem) */
+.featured-image-wrapper:has(> div > img:is([src^="/teaching/"], [src^="/projects/"])) {
+  width: min(100%, 65ch);
+  margin: -1.25rem 0 2.5rem;
+  font-size: 1.25rem;
+}
+
+/* "Best Paper Candidate" award badge: solid MTU Gold with black text in both modes,
+   instead of the kit's sky blue. On featured cards it sits on the paper's figure, which
+   is white in both modes, so a translucent dark-mode tint would be unreadable. */
+[class~="bg-sky-100"] {
+  background-color: var(--color-primary-500);
+  color: #000;
+  --tw-ring-color: rgb(0 0 0 / 0.2);
+}
+
+/* Award links: a project link with the trophy icon (`icon: hero/trophy`, matched by its drawing) gets the
+   same gold badge, on the project's card and under the title of its page */
+:is(#projects article a, .hb-attachment-link):has(path[d^="M16.5 18.75h-9m9 0"]) {
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--color-primary-500);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
+  color: #000;
+  font-weight: 600;
+  text-transform: none; /* names such as BigDATAwire */
+}
+:is(#projects article a, .hb-attachment-link):has(path[d^="M16.5 18.75h-9m9 0"]):hover {
+  background-color: var(--color-primary-400);
+  text-decoration: none;
+}
+:is(#projects article a, .hb-attachment-link) path[d^="M16.5 18.75h-9m9 0"] { stroke-width: 2; }
+/* Keep the card's row of links as tall as on the other cards (it wraps if the badges don't fit), and
+   center the icon on the capitals */
+#projects article .border-t { flex-wrap: wrap; }
+#projects article a:has(path[d^="M16.5 18.75h-9m9 0"]) { margin-block: -0.125rem; }
+.hb-attachment-link svg:has(path[d^="M16.5 18.75h-9m9 0"]) { vertical-align: -0.15em; }
+
+/* Featured papers: exactly three cards share one row, as wide as the contact card below.
+   Any other number stays in two columns (`columns: 2` in content/_index.md). */
+@media (min-width: 1024px) {
+  #featured .max-w-screen-lg:has(> .grid > :nth-child(3):last-child) { max-width: 82.5rem; }
+  #featured .max-w-screen-lg > .grid:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Home page hero (`design.css_class: "hero-panel"` in content/_index.md):
+   light gray in light mode and MTU Black in dark mode, with a slanted MTU Gold
+   panel behind the photo column (a thin line is cut into it parallel to its
+   edge) and a gold rule along the bottom edge
+   ────────────────────────────────────────────────────────────────────────── */
+.hero-panel { --hero-base: #f3f3f1; overflow: hidden; }
+.dark .hero-panel { --hero-base: #000; }
+.hero-panel > .home-section-bg {
+  background-color: var(--hero-base);
+  box-shadow: inset 0 -6px 0 #ffcd00;
+}
+.hero-panel .resume-biography { overflow: visible; }
+.hero-panel .md\:grid-cols-12 > .md\:col-span-4 { position: relative; }
+.hero-panel .md\:grid-cols-12 > .md\:col-span-4::before,
+.hero-panel .md\:grid-cols-12 > .md\:col-span-4::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -3000px;
+  bottom: -3000px;
+  transform: skewX(-4deg);
+}
+.hero-panel .md\:grid-cols-12 > .md\:col-span-4::before { left: -100vw; right: -15px; background: #ffcd00; }
+.hero-panel .md\:grid-cols-12 > .md\:col-span-4::after { right: -1px; width: 8px; background: var(--hero-base); }
+@media (max-width: 767.98px) {
+  /* Phones: a gold band behind the photo and name, with a slanted bottom edge */
+  .hero-panel .md\:grid-cols-12 > .md\:col-span-4::before { right: -100vw; bottom: -1.25rem; transform: skewY(3deg); }
+  .hero-panel .md\:grid-cols-12 > .md\:col-span-4::after { display: none; }
+}
+/* Text on the gold panel: black, with black icon buttons (both modes) */
+#about.hero-panel .md\:grid-cols-12 > .md\:col-span-4 :is(h1, p) { color: #000; }
+#about.hero-panel .md\:grid-cols-12 > .md\:col-span-4 .hb-ruby-name rt { color: #333; }
+#about.hero-panel .md\:grid-cols-12 > .md\:col-span-4 a:not(.rounded-full) { color: #222; }
+#about.hero-panel .md\:grid-cols-12 > .md\:col-span-4 a.rounded-full {
+  background-color: #000;
+  border-color: #000;
+  color: #ffcd00;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Section titles on every page (block titles, the Contact card title, and the
+   title of list pages such as Publications): a slanted gold bar and a thin gold
+   line before the title, echoing the edge of the hero's gold panel. An
+   invisible copy after the title keeps centered titles centered.
+   ────────────────────────────────────────────────────────────────────────── */
+:is(.hbb-section .text-3xl.font-bold, #contact h2, article.prose > h1.lg\:text-6xl)::before,
+:is(.hbb-section .text-3xl.font-bold, #contact h2, article.prose > h1.lg\:text-6xl)::after {
+  content: "";
+  display: inline-block;
+  vertical-align: -0.08em;
+  width: 0.7em;
+  height: 0.8em;
+  background: linear-gradient(90deg, #ffcd00 0 55%, transparent 0 75%, #ffcd00 0);
+  transform: skewX(-14deg);
+}
+:is(.hbb-section .text-3xl.font-bold, #contact h2, article.prose > h1.lg\:text-6xl)::before { margin-right: 0.5em; }
+:is(.hbb-section .text-3xl.font-bold, #contact h2, article.prose > h1.lg\:text-6xl)::after { margin-left: 0.5em; visibility: hidden; }
+
+/* Hero additions (layouts/_partials/hbx/blocks/resume-biography-3/block.html).
+   Highlighted role under the affiliation, on the gold panel: a black pill with
+   gold text (MTU rule: gold on black), with a short caption under it */
+.hero-highlights { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding-top: 0.5rem; }
+.hero-highlight-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+#about.hero-panel .md\:grid-cols-12 > .md\:col-span-4 :is(a, span).hero-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 9999px;
+  background: #000;
+  color: #ffcd00;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  transition: transform 0.2s ease;
+}
+#about.hero-panel .md\:grid-cols-12 > .md\:col-span-4 a.hero-highlight:hover { color: #fff; transform: translateY(-1px); }
+.hero-highlight-icon { width: 1.2rem; height: 1.2rem; flex: none; }
+#about.hero-panel .md\:grid-cols-12 > .md\:col-span-4 .hero-highlight-caption { color: #222; font-size: 0.9rem; font-weight: 500; }
+
+/* Skills under the interests: one row per group (label left, chips right;
+   stacked on phones). Chips are white/near-black; links turn gold on hover;
+   a highlighted chip (DeepBlizzard) is solid gold with a black note tag. */
+.hero-skills { margin-top: 3rem; }
+.hero-skill-groups { display: grid; gap: 1.1rem; margin: 0; }
+.hero-skill-group { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 0.5rem 1rem; align-items: start; }
+.hero-skill-label { display: flex; align-items: center; gap: 0.5rem; padding-top: 0.3rem; font-weight: 700; color: #111; }
+.dark .hero-skill-label { color: #fff; }
+.hero-skill-icon { width: 1.25rem; height: 1.25rem; flex: none; color: #454646; }
+.dark .hero-skill-icon { color: var(--color-primary-400); }
+.hero-skill-items { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
+.hero-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 9999px;
+  background: #fff;
+  color: #222;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.dark .hero-skill { background: #171717; border-color: rgb(255 255 255 / 0.14); color: #e5e5e5; }
+a.hero-skill:hover, .dark a.hero-skill:hover { background: #ffcd00; border-color: #ffcd00; color: #000; }
+.hero-skill.is-highlight, .dark .hero-skill.is-highlight { background: #ffcd00; border-color: #ffcd00; color: #000; font-weight: 700; }
+.hero-skill-note {
+  padding: 0.05rem 0.5rem;
+  border-radius: 9999px;
+  background: #000;
+  color: #ffcd00;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+@media (max-width: 639.98px) {
+  .hero-skill-group { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Chinese name: shown once, under "Bo Zhang" in the hero */
+#about .hb-ruby-name { display: inline-block; }
+#about .hb-ruby-name rt {
+  display: block;
+  text-align: center;
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  padding-top: 0.35em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: #454646;
+  opacity: 1;
+}
+#about.dark .hb-ruby-name rt,
+.dark #about .hb-ruby-name rt { color: #d4d4d4; }
+
+/* Hero education cards: solid fill instead of the kit's white-to-gold gradient */
+#about .group.bg-gradient-to-br {
+  background-image: none;
+  background-color: #fff;
+  border-color: rgb(0 0 0 / 0.06);
+}
+#about.dark .group.bg-gradient-to-br,
+.dark #about .group.bg-gradient-to-br {
+  background-color: #171717;
+  border-color: rgb(255 255 255 / 0.08);
+}
+#about .group.bg-gradient-to-br:hover { border-color: var(--color-primary-500); }
+/* Two cards per row on wide screens: the kit's three columns squeeze long words
+   such as "Telecommunication" out of the card. Long words also hyphenate. */
+@media (min-width: 1280px) {
+  #about .grid.xl\:grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#about .group.bg-gradient-to-br p.text-xl { overflow-wrap: break-word; hyphens: auto; }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Publication lists (citation view, overridden in
+   layouts/_partials/views/citation.html): venue abbreviation in a gold box
+   and ranking badges under it, in a column left of each entry. On phones
+   they sit in a row above the entry.
+   ────────────────────────────────────────────────────────────────────────── */
+.pub-list-item.pub-tagged {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.pub-tags {
+  flex: 0 0 7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.15rem;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+.pub-venue {
+  display: block;
+  padding: 0.3rem 0.4rem;
+  border-radius: 4px;
+  background: #ffcd00;
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.pub-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.pub-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+}
+a.pub-badge:hover { color: #fff; filter: brightness(1.12); }
+.pub-cite { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 639.98px) {
+  .pub-list-item.pub-tagged { flex-direction: column; gap: 0.5rem; }
+  .pub-tags { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .pub-badges { justify-content: flex-start; }
+}
+/* List pages such as Publications: the kit's list container has no side
+   padding, so on narrow screens the entries touch the screen edges */
+@media (max-width: 819.98px) {
+  .page-body > .flex.flex-col.items-center > .container.max-w-3xl { padding-inline: 1.5rem; }
+}
+
+/* Service page (content/service.md): one role per line, as on the reference page. The
+   markdown block's body-text column (65ch at 20px) wraps most of them, so widen it and
+   use a slightly smaller size with tighter spacing and gold bullets. */
+#service .max-w-prose { max-width: 54rem; }
+#service .prose { font-size: 1.125rem; line-height: 1.6; }
+#service .prose li { margin-block: 0.5em; }
+/* No lone word on an entry's last line, such as "2026" split from "2024–" */
+#service .prose li { text-wrap: pretty; }
+#service .prose li::marker { color: var(--color-primary-500); }
+/* Keep a linked event such as "CLOUD COMPUTING’24–27" on one line. Journal names (links
+   to a /journal/ page) are too long for that on phones, so they wrap as usual. */
+#service .prose a:not([href*="/journal/"]) { white-space: nowrap; }
+
+/* Teaching page (content/teaching/, `view: course` in layouts/_partials/views/course.html):
+   course title as a gold-underlined link, the description, then the kind of course */
+.course-item + .course-item { margin-top: 2.75rem; }
+.course-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.course-title a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary-500);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.course-title a:hover { background-color: var(--color-primary-500); color: #000; }
+.course-summary { font-size: 1.125rem; line-height: 1.65; }
+.course-summary > p { margin-block: 0.6rem 0; }
+.course-links { margin-top: 0.6rem; }
+/* Kind of course ("Dual-listed course"), here and under the title of a course page: looks like the
+   link buttons (PDF, Code, ...) but isn't one, so it doesn't react to the pointer */
+.course-type {
+  display: inline-block;
+  margin: 0 1rem 0.375rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--color-primary-600);
+}
+.dark .course-type { color: var(--color-primary-400); }
+.course-links .course-type { font-size: 0.75rem; line-height: 1rem; }
+/* Course pages: the title also gives the number and term, so it is smaller than on other pages to fit
+   on one line, and the section headings are smaller to match */
+main:has(.course-type) > h1 { font-size: 1.5rem; line-height: 1.3; text-wrap: balance; }
+@media (min-width: 700px) {
+  main:has(.course-type) > h1 { font-size: 1.875rem; }
+  main:has(.course-type) .prose h3 { font-size: 1.5rem; line-height: 1.3; }
+}

@@ -1,0 +1,39 @@
+{{/*
+  One publication badge (CCF class, journal quartile, indexing, preprint, ...),
+  shown under the venue box in publication lists.
+
+  Accepts a string ("CCF-A") or a dict { name, color, url }. Without a color,
+  the color follows the badge text:
+    CCF-A red · CCF-B orange · CCF-C blue · JCR / Q1–Q4 green · 中科院 / CAS violet
+    SCI, SCIE, SSCI, EI teal · arXiv, bioRxiv, medRxiv arXiv red · anything else gray
+*/}}
+{{- $b := . -}}
+{{- $name := "" -}}
+{{- $color := "" -}}
+{{- $url := "" -}}
+{{- if reflect.IsMap $b -}}
+  {{- $name = $b.name | default "" -}}
+  {{- $color = $b.color | default "" -}}
+  {{- $url = $b.url | default "" -}}
+{{- else -}}
+  {{- $name = printf "%v" $b -}}
+{{- end -}}
+{{- if not $color -}}
+  {{- $n := lower $name -}}
+  {{- if hasPrefix $n "ccf-a" -}}{{- $color = "#ef4444" -}}
+  {{- else if hasPrefix $n "ccf-b" -}}{{- $color = "#ea580c" -}}
+  {{- else if hasPrefix $n "ccf-c" -}}{{- $color = "#2563eb" -}}
+  {{- else if or (hasPrefix $n "jcr") (findRE `^q[1-4]\b` $n) -}}{{- $color = "#059669" -}}
+  {{- else if or (hasPrefix $n "中科院") (hasPrefix $n "cas") -}}{{- $color = "#7c3aed" -}}
+  {{- else if in (slice "sci" "scie" "ssci" "ei") $n -}}{{- $color = "#0d9488" -}}
+  {{- else if strings.Contains $n "rxiv" -}}{{- $color = "#b31b1b" -}}
+  {{- else -}}{{- $color = "#4b5563" -}}
+  {{- end -}}
+{{- end -}}
+{{- with $name -}}
+  {{- if $url -}}
+    <a class="pub-badge" href="{{ $url }}" target="_blank" rel="noopener" style="background-color: {{ $color | safeCSS }}">{{ . }}</a>
+  {{- else -}}
+    <span class="pub-badge" style="background-color: {{ $color | safeCSS }}">{{ . }}</span>
+  {{- end -}}
+{{- end -}}

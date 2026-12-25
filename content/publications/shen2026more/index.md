@@ -1,0 +1,31 @@
+---
+title: "More with Less: Efficient Parallel Scientific Code Translation via an Agent-Skill Workflow"
+authors:
+  - Jianuo Shen
+  - Pengyi Xu
+  - bozhang
+# Workshop date
+date: "2026-11-15T00:00:00Z"
+# Publication type, from the CSL standard (formatted as a YAML list)
+publication_types: ['paper-conference']
+# Publication venue (structured)
+publication:
+  name: "1st International Workshop on Agentic AI for HPC (AgenticAI4HPC 2026), held with SC26"
+  short_name: "AgenticAI4HPC @ SC26"
+# Venue box and badges in publication lists (see layouts/_partials/views/citation.html)
+# SC workshop papers are not CCF-ranked. The arXiv badge is added from `hugoblox.ids.arxiv`.
+venue_abbr: "SC-W'26"
+abstract: Translating parallel scientific codes between HPC programming frameworks is a critical but labor-intensive task. Existing LLM-based approaches rely on fixed sequential pipelines with undifferentiated repair strategies and correctness criteria that do not match scientific computing practice. We present an agent-skill framework that separates translation, compilation diagnosis, and execution validation into three autonomous agents coordinated by a verdict-driven orchestrator, routing each failure to a targeted repair skill rather than retrying blindly. An automated output check drives the self-correction loop, complemented by an offline LLM-based verification that exposes false positives escaping compiler and runtime checks. We evaluate the framework on 30 HeCBench kernels translated bidirectionally among CUDA, OpenMP, and SYCL with three open-source LLMs. Our framework attains the higher verified correctness rate in all 18 model and direction combinations over a state-of-the-art baseline while consuming up to 52.4% fewer tokens, remaining consistent across models and directions without architectural modification.
+featured: true
+
+links:
+  - type: pdf
+    url: https://arxiv.org/pdf/2611.08947
+  - type: code
+    url: https://github.com/dinglhmds/More-with-Less-Efficient-Parallel-Scientific-Code-Translation-via-an-Agent-Skill-Workflow
+
+# Standard identifiers for auto-linking (add `doi` once the SC26 workshop proceedings are out)
+hugoblox:
+  ids:
+    arxiv: "2611.08947"
+---

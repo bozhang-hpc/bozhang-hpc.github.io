@@ -1,0 +1,146 @@
+name: Publish website
+
+on:
+  # Every push to the `master` branch goes live
+  push:
+    branches: ['master']
+  # Every night, publish the site again if the CV on Overleaf has changed
+  schedule:
+    - cron: '23 8 * * *' # 3:23 am Eastern (4:23 am in summer)
+  # The "Run workflow" button on the Actions tab: publish now, with a newly built CV
+  workflow_dispatch:
+
+# Provide permission to clone the repo and deploy it to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  # Check deployment configuration
+  config:
+    if: github.repository_owner != 'HugoBlox'
+    runs-on: ubuntu-latest
+    outputs:
+      deploy-host: ${{ steps.check.outputs.host }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        sparse-checkout: hugoblox.yaml
+        sparse-checkout-cone-mode: false
+
+    - name: Check deploy host
+      id: check
+      run: |
+        # Install pinned yq version for robust YAML parsing
+        YQ_VERSION="v4.44.1"
+        if ! wget -q --tries=3 --waitretry=1 -O /tmp/yq \
+          "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"; then
+          echo "::error::Failed to download yq"
+          exit 1
+        fi
+        sudo mv /tmp/yq /usr/local/bin/yq
+        sudo chmod +x /usr/local/bin/yq
+        
+        # Read deploy.host from hugoblox.yaml, default to github-pages
+        HOST=$(yq '.deploy.host // ""' hugoblox.yaml 2>/dev/null | grep -v '^null$' || true)
+        HOST=${HOST:-github-pages}
+        
+        # Validate known hosts
+        if [[ ! "$HOST" =~ ^(github-pages|netlify|vercel|cloudflare|none)$ ]]; then
+          echo "::warning::Unknown deploy host '$HOST', defaulting to github-pages"
+          HOST="github-pages"
+        fi
+        
+        echo "host=$HOST" >> $GITHUB_OUTPUT
+        echo "Deployment target: $HOST"
+
+  # Get the CV to publish with the site: a new PDF if the CV on Overleaf has changed, otherwise the
+  # one online. At night, an unchanged CV means that there is nothing to publish.
+  cv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.hand-over.outcome == 'success' }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        sparse-checkout: scripts
+        persist-credentials: false
+
+    - name: Get the CV from Overleaf # the only step that can read the token
+      env:
+        OVERLEAF_TOKEN: ${{ secrets.OVERLEAF_TOKEN }}
+        OVERLEAF_PROJECT_ID: ${{ secrets.OVERLEAF_PROJECT_ID }}
+      run: scripts/cv.sh fetch "$RUNNER_TEMP/cv-project"
+
+    - name: Build the PDF if the CV changed
+      env:
+        ONLY_IF_CHANGED: ${{ github.event_name == 'schedule' }}
+        FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+      run: scripts/cv.sh build "$RUNNER_TEMP/cv-project" cv
+
+    # If one of the steps above failed, the site is still published, with the CV that is online.
+    # This job stays marked as failed, so GitHub sends an email about it.
+    - name: Keep the CV that is online
+      if: failure() && github.event_name != 'schedule'
+      run: scripts/cv.sh keep cv
+
+    - name: Hand over the PDF
+      id: hand-over
+      if: ${{ !cancelled() && hashFiles('cv/version.txt') != '' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: cv
+        path: cv
+        retention-days: 1
+        overwrite: true
+
+  # Build website using reusable workflow, if there is something to publish
+  build:
+    needs: [config, cv]
+    if: ${{ !cancelled() && needs.config.result == 'success' && needs.cv.outputs.ready == 'true' }}
+    uses: ./.github/workflows/build.yml
+    with:
+      cv: true
+    secrets: # only this one, so that the build can't read the Overleaf token
+      HUGO_BLOX_LICENSE: ${{ secrets.HUGO_BLOX_LICENSE }}
+
+  # Deploy website to GitHub Pages hosting (only if configured)
+  deploy:
+    needs: [config, build]
+    # `!cancelled()`, because by default a failed `cv` job would stop this one too
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.config.outputs.deploy-host == 'github-pages' }}
+    # Grant GITHUB_TOKEN the permissions required to make a Pages deployment
+    permissions:
+      pages: write # to deploy to Pages
+      id-token: write # to verify the deployment originates from an appropriate source
+    # Deploy to the github-pages environment
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v5
+
+  # GitHub turns off scheduled workflows in a public repository after 60 days without activity.
+  # Enabling this one again each night is meant to reset that clock.
+  stay-scheduled:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+    - run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/enable"
+      env:
+        GH_TOKEN: ${{ github.token }}

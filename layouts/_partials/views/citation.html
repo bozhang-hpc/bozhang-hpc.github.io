@@ -1,0 +1,76 @@
+{{/*
+  Site override of the kit's citation view (modules/blox/layouts/_partials/views/citation.html).
+  Adds a left column with the venue abbreviation and ranking badges (CCF class,
+  journal quartile, arXiv, ...). Publication front matter:
+
+    venue_abbr: "HiPC'24"   # text in the gold box; defaults to publication.short_name
+    badges:                 # shown under the box, see components/pub_badge.html
+      - CCF-C
+      - { name: "EI", color: "#0d9488", url: "https://..." }
+
+  An arXiv badge linking to the paper is added automatically when
+  `hugoblox.ids.arxiv` is set.
+*/}}
+{{ $item := .item }}
+{{ $year_value := $item.Params.event_start | default $item.Date }}
+{{ $year := (time $year_value).Format "2006" }}
+{{ $has_attachments := partial "functions/has_attachments" $item }}
+{{ $pub := partial "functions/resolve_publication.html" $item }}
+{{ $top_award := "" }}
+{{ with $item.Params.awards }}{{ $top_award = index . 0 }}{{ end }}
+
+{{ $venue_abbr := $item.Params.venue_abbr | default $pub.short_name }}
+{{ $badges := slice }}
+{{ range $item.Params.badges }}{{ $badges = $badges | append . }}{{ end }}
+{{ with $item.Params.hugoblox }}{{ with .ids }}{{ with .arxiv }}
+  {{ $badges = $badges | append (dict "name" "arXiv" "url" (printf "https://arxiv.org/abs/%v" .)) }}
+{{ end }}{{ end }}{{ end }}
+
+<div class="pub-list-item view-citation pub-tagged">
+  <div class="pub-tags">
+    {{ with $venue_abbr }}<span class="pub-venue" title="{{ $pub.name | default . }}">{{ . }}</span>{{ end }}
+    {{ with $badges }}<div class="pub-badges">{{ range . }}{{ partial "components/pub_badge.html" . }}{{ end }}</div>{{ end }}
+  </div>
+
+  <div class="pub-cite">
+  {{/* APA Style */}}
+  {{ if eq (site.Params.hugoblox.content.citations.style | default "apa") "apa" }}
+
+  <span class="article-metadata li-cite-author">
+    {{ partial "page_metadata_authors" $item }}
+  </span>
+  ({{- $year -}}).
+  <a href="{{ $item.RelPermalink }}" class="underline">{{ $item.Title }}</a>.
+  {{ with $pub.display_short }}{{- . | markdownify -}}.{{ end }}
+  {{ with $top_award }}
+    <span class="ml-1">{{ partial "components/award_badge.html" (dict "award" . "page" $item "variant" "inline") }}</span>
+  {{ end }}
+
+  {{ if $has_attachments }}
+  <div class="flex flex-wrap space-x-3">
+    {{ partial "page_links" (dict "page" $item "is_list" 1) }}
+  </div>
+  {{ end }}
+
+  {{/* MLA Style */}}
+  {{ else }}
+
+  <span class="article-metadata li-cite-author">
+    {{ partial "page_metadata_authors" $item }}.
+  </span>
+  <a href="{{ $item.RelPermalink }}">{{ $item.Title }}</a>.
+  {{ with $pub.display_short }}{{- . | markdownify -}},{{ end }}
+  {{- $year -}}.
+  {{ with $top_award }}
+    <span class="ml-1">{{ partial "components/award_badge.html" (dict "award" . "page" $item "variant" "inline") }}</span>
+  {{ end }}
+
+  {{ if $has_attachments }}
+  <div class="flex flex-wrap space-x-3">
+    {{ partial "page_links" (dict "page" $item "is_list" 1) }}
+  </div>
+  {{ end }}
+
+  {{ end }}
+  </div>
+</div>

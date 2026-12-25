@@ -1,0 +1,45 @@
+# Michigan Tech gold/black theme pack
+# Brand colors: https://www.mtu.edu/umc/resources/brand/visual-identity/
+#   Gold #ffcd00 (PMS 116) · Deep Gold #fbad18 (PMS 7549) · Black #000000 · Dark Grey #454646
+# Contrast rule from the brand guide: black text on gold, gold text on black.
+# assets/css/custom.css keeps light-mode text readable (gold on white is only 1.5:1).
+hugoblox:
+  meta:
+    format: "hugoblox-theme@1"
+    name: "Michigan Tech"
+    vendor: "bozhang"
+    version: "1.0.0"
+    license: "MIT"
+    description: "Michigan Tech gold and black"
+
+  type: "dual"
+
+  light:
+    colors:
+      primary: "#ffcd00"   # MTU Gold
+      secondary: "#fbad18" # MTU Deep Gold
+      neutral: "neutral"
+    surfaces:
+      background: "#ffffff"
+      foreground: "#111111"
+      header:
+        background: "#000000"
+        foreground: "#ffffff"
+      footer:
+        background: "#000000"
+        foreground: "#d4d4d4"
+
+  dark:
+    colors:
+      primary: "#ffcd00"
+      secondary: "#fbad18"
+      neutral: "neutral"
+    surfaces:
+      background: "#0a0a0a"
+      foreground: "#f5f5f5"
+      header:
+        background: "#000000"
+        foreground: "#ffffff"
+      footer:
+        background: "#000000"
+        foreground: "#a3a3a3"

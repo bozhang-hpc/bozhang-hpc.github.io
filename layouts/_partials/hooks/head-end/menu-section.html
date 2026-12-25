@@ -1,0 +1,8 @@
+{{- /* Pages inside a menu section, such as a paper or a course, keep that section's tab gold. The kit
+       marks only the tab that links to the exact page (styled under "Top menu" in custom.css). */ -}}
+{{- range site.Menus.main -}}
+  {{- $url := .URL | relLangURL -}}
+  {{- if and (ne $url site.Home.RelPermalink) (ne $url $.RelPermalink) (hasPrefix $.RelPermalink $url) -}}
+    {{- printf "<style>.nav-link[href=%q]:not(:hover) { color: var(--color-primary-500); }</style>" $url | safeHTML -}}
+  {{- end -}}
+{{- end -}}
