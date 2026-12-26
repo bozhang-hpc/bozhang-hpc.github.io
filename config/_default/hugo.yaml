@@ -41,7 +41,11 @@ cascade:
 
 build:
   writeStats: true
-enableGitInfo: false
+# Git's dates are for the sitemap only (layouts/sitemap.xml). The pages themselves, and the order of
+# the lists, go by the dates written in them, so `lastmod` leaves out Hugo's default `:git`.
+enableGitInfo: true
+frontmatter:
+  lastmod: [lastmod, date, publishDate]
 summaryLength: 30
 pagination:
   pagerSize: 10

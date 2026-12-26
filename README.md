@@ -66,6 +66,8 @@ Everything in a paper's, project's or course's folder is published with the page
 
 If the build fails, the site online stays as it was.
 
+The [sitemap](https://www.bozhang-hpc.com/sitemap.xml) tells Google when each page last changed. These dates come from Git, so there is nothing to keep up to date by hand.
+
 These settings are needed once, in this repository on GitHub:
 
 - **Settings > Pages:** the **Source** is **GitHub Actions**, and the custom domain is `www.bozhang-hpc.com`.

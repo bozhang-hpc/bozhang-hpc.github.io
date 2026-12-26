@@ -1,0 +1,33 @@
+{{- /* The kit's sitemap with real dates. Search engines want to know when a page last changed, and
+       trust <lastmod> only if it is right. The dates written in the pages mean something else: a
+       paper's is the day it came out. So these come from Git. Google ignores <changefreq>. */ -}}
+{{- define "_partials/last-change.html" }}
+  {{- $latest := time.AsTime "0001-01-01" }}
+  {{- with .GitInfo }}{{ $latest = .AuthorDate }}{{ end }}
+  {{- /* Lists change with their pages, and the home page with the papers that it shows. */}}
+  {{- $shown := .Pages }}
+  {{- if .IsHome }}{{ $shown = where site.RegularPages "Section" "publications" }}{{ end }}
+  {{- range $shown }}
+    {{- with partial "last-change.html" . }}{{ if .After $latest }}{{ $latest = . }}{{ end }}{{ end }}
+  {{- end }}
+  {{- /* Blocks with a `username` show the profile in data/authors/, whose date build.yml passes on. */}}
+  {{- range .Params.sections }}
+    {{- if and (index (.content | default dict) "username") site.Params.profilechanged }}
+      {{- with time.AsTime site.Params.profilechanged }}{{ if .After $latest }}{{ $latest = . }}{{ end }}{{ end }}
+    {{- end }}
+  {{- end }}
+  {{- return $latest }}
+{{- end -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {{- range where (where .Data.Pages "Permalink" "!=" "") "Params.private" "ne" true }}
+  {{- $changed := partial "last-change.html" . }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- /* Without a date: a page that isn't in Git yet */}}
+    {{- if not $changed.IsZero }}
+    <lastmod>{{ $changed.Format "2006-01-02T15:04:05-07:00" | safeHTML }}</lastmod>
+    {{- end }}
+  </url>
+  {{- end }}
+</urlset>

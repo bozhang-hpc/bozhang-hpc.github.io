@@ -155,6 +155,8 @@ jobs:
         HUGO_PARAMS_GOATCOUNTER: ${{ secrets.GOATCOUNTER_CODE }}
       run: |
         echo "Hugo Cache Dir: $(hugo config | grep cachedir)"
+        # For the sitemap: Hugo knows when a page last changed in Git, but not when the profile did
+        export HUGO_PARAMS_PROFILECHANGED="$(git log -1 --format=%aI -- data/authors)"
         hugo --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
 
     - name: Generate Pagefind search index (if applicable)
