@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 
 # Settings (a value set from outside wins, for trying things out)
-SHOW_FROM = int(os.environ.get("SHOW_FROM", 100))  # the globe appears after this many page visits
+SHOW_FROM = int(os.environ.get("SHOW_FROM", 10))  # the globe appears at this many page visits
 ONLINE = os.environ.get("VISITORS_ONLINE", "https://www.bozhang-hpc.com/visitors.json")
 GOATCOUNTER = os.environ.get("GOATCOUNTER_URL", "https://{code}.goatcounter.com")
 WAIT = float(os.environ.get("RETRY_SECONDS", 15))
@@ -139,8 +139,8 @@ def main(output):
             print("::warning::GoatCounter gave no usable answer, so the globe keeps the numbers that are online.")
         else:
             print(f"::error::{problem}")
-    elif new["visits"] < SHOW_FROM:
-        print(f"{new['visits']} page visits so far. The globe appears after {SHOW_FROM}.")
+    elif new["visits"] < SHOW_FROM or not new["countries"]:
+        print(f"{new['visits']} page visits so far. The globe appears at {SHOW_FROM}, with at least one known country.")
         new = None
     elif now and all(new[key] == now.get(key) for key in new if key != "updated"):
         print("No new visits since the last update.")

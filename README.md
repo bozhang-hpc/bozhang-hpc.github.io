@@ -51,7 +51,7 @@ GitHub emails you when a run fails, and the run's page says why:
 
 The last section of the home page shows where visits come from. [GoatCounter](https://www.goatcounter.com/) counts them, without cookies and without storing IP addresses. Every night, [scripts/visitors.py](scripts/visitors.py) gets the new numbers for the globe. A visitor who opens three pages counts as three page visits.
 
-- **It appears by itself after 100 page visits**; until then, Contact fills the whole row. The limit is at the top of the script.
+- **It appears by itself at 10 page visits**; until then, Contact fills the whole row. The limit is at the top of the script.
 - **The local preview always shows sample numbers**, marked as such. Only the published site counts visits.
 - **To leave out your own visits**, open <https://www.bozhang-hpc.com/#toggle-goatcounter> once in each browser you use. Opening it again counts them again.
 

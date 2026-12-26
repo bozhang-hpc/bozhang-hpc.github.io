@@ -29,7 +29,7 @@
           <div class="visitors-body">
             <div class="visitors-numbers">
               <p><b>{{ lang.FormatNumber 0 .visits }}</b> page visits</p>
-              <p><b>{{ len .countries }}</b> countries and regions</p>
+              <p><b>{{ len .countries }}</b> {{ if eq (len .countries) 1 }}country{{ else }}countries and regions{{ end }}</p>
             </div>
             <ul class="visitors-top">
               {{ range first 5 .countries }}
