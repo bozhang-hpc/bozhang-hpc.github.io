@@ -33,15 +33,19 @@ PLACES = json.loads(pathlib.Path(__file__).with_name("visitors-places.json").rea
 def get(address, token=None):
     """Read JSON from an address, trying three times if the connection fails."""
     headers = {"Accept": "application/json", "User-Agent": "visitor-globe"}
+    final = [400, 401, 403, 404]  # trying again wouldn't help
     if token:
         headers["Authorization"] = f"Bearer {token}"
+        # GoatCounter wrongly answers "not found" when a key is used for the first time, or for the
+        # first time in 24 hours; the next request works (github.com/arp242/goatcounter/issues/948)
+        final.remove(404)
     for attempt in (1, 2, 3):
         try:
             request = urllib.request.Request(address, headers=headers)
             with urllib.request.urlopen(request, timeout=30) as answer:
                 return json.load(answer)
         except urllib.error.HTTPError as error:
-            if error.code in (400, 401, 403, 404) or attempt == 3:
+            if error.code in final or attempt == 3:
                 raise
         except (OSError, ValueError):
             if attempt == 3:
@@ -126,7 +130,7 @@ def main(output):
     except urllib.error.HTTPError as error:
         if error.code in (401, 403):
             problem = "GoatCounter refused the API key. Create a new one that may read statistics, and update the GOATCOUNTER_TOKEN secret (see README.md)."
-        elif error.code in (400, 404):
+        elif error.code == 400:
             problem = "GoatCounter has no site with this code. Check the GOATCOUNTER_CODE secret (see README.md)."
         else:
             problem = "unreachable"
