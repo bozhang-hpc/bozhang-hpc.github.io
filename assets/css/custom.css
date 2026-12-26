@@ -64,12 +64,14 @@ a.bg-gradient-to-r.from-primary-600.to-secondary-600:hover {
 #experience .group > .absolute .w-8.h-8 { width: 3rem; height: 3rem; margin-left: -0.5rem; margin-top: -0.5rem; }
 #experience .group > .absolute .relative.w-8.h-8 { background: #fff; border-color: var(--color-primary-500); }
 #experience .group > .absolute .relative.w-8.h-8 > svg { width: 92%; height: 92%; color: #000; }
-/* Education has no logos but the kit's graduation cap, which needs more room around it */
-#experience .group > .absolute .relative.w-8.h-8.border-secondary-500 > svg { width: 60%; height: 60%; }
 @media (min-width: 640px) {
   #experience .space-y-8 > .group { padding-left: 5.25rem; }
   #experience .group > .absolute .w-8.h-8 { width: 4rem; height: 4rem; margin-left: -1rem; margin-top: -1rem; }
 }
+
+/* Home page, Education: the same school emblems, so the same white badges */
+.hero-panel .w-12.h-12.ring-1 { width: 4rem; height: 4rem; background: #fff; }
+.hero-panel .w-12.h-12.ring-1 > svg { width: 92%; height: 92%; color: #000; }
 
 /* Top menu: the bar is black in both modes, so the current page's tab is gold and the tab under the
    pointer light gold. (The kit uses light gold in dark mode only; its light-mode color is too dark for
@@ -103,12 +105,6 @@ img.featured-image { background-color: #fff; border-radius: 0.75rem; }
 img.featured-image[src^="/teaching/"] { background: none; border-radius: 0; }
 /* Project pages: cut the blank margin above and below the logos, so the description starts higher up */
 img.featured-image[src^="/projects/"] { aspect-ratio: 2 / 1; object-fit: cover; }
-/* DataSpaces: its picture is a diagram, so never cut it, neither here nor on the project's card */
-#projects article img[src^="/projects/dataspaces/"],
-img.featured-image[src^="/projects/dataspaces/"] { object-fit: contain; }
-@media (max-width: 639.98px) {
-  img.featured-image[src^="/projects/dataspaces/"] { aspect-ratio: 3 / 2; } /* its own shape, so the labels are larger */
-}
 /* Both: less space around the picture, and no wider than the text (65ch at the text's 1.25rem) */
 .featured-image-wrapper:has(> div > img:is([src^="/teaching/"], [src^="/projects/"])) {
   width: min(100%, 65ch);

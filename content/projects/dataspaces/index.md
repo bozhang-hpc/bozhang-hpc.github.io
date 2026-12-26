@@ -8,8 +8,9 @@ date: '2023-07-20T00:00:00Z'
 # Shown as "Last updated on ..." below the description
 lastmod: '2026-12-25T00:00:00Z'
 
-# featured.png is the architecture diagram from https://dataspaces.sci.utah.edu/ (dspaces_stack.png)
-# on a white 3:2 canvas. Placement 2 only loads a larger, sharper copy of it.
+# featured.png is the official logo, redrawn larger from dataspaces-logo-transparent.png on the project's
+# former site (http://personal.cac.rutgers.edu/TASSL/projects/data/, now only in the Internet Archive).
+# Placement 2 only loads a larger copy of it, so the edges stay sharp.
 image:
   placement: 2
 

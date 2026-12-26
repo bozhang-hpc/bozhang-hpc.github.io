@@ -42,17 +42,19 @@ interests:
   - Digital Twin Workflows
 
 # `year` is shown on the home page; `end` is shown on the Experience page timeline.
+# Logos live in assets/media/icons/custom/ and are referenced as `custom/<file name>`.
 education:
   - degree: Ph.D. in Computer Science
     institution: The University of Utah
     year: "2024"
     end: "2024"
+    icon: custom/UU-logo
   - degree: B.E. in Telecommunication Engineering
     institution: Beijing University of Posts and Telecommunications
     year: "2018"
     end: "2018"
+    icon: custom/BUPT-logo
 
-# Logos live in assets/media/icons/custom/ and are referenced as `custom/<file name>`.
 experience:
   - role: Assistant Professor
     org: Michigan Technological University
