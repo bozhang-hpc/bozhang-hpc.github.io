@@ -159,15 +159,21 @@ img.featured-image[src^="/projects/"] { aspect-ratio: 2 / 1; object-fit: cover; 
    panel behind the photo column (a thin line is cut into it parallel to its
    edge) and a gold rule along the bottom edge
    ────────────────────────────────────────────────────────────────────────── */
-.hero-panel { --hero-base: #f3f3f1; overflow: hidden; }
+/* clip, with hidden for old browsers only: a hidden section can still be scrolled inside, so a link to a
+   text further down (#:~:text=..., as in some Google results) pushed the photo out of the page */
+.hero-panel { --hero-base: #f3f3f1; overflow: hidden; overflow: clip; }
 .dark .hero-panel { --hero-base: #000; }
 .hero-panel > .home-section-bg {
   background-color: var(--hero-base);
   box-shadow: inset 0 -6px 0 #ffcd00;
 }
-/* One blank strip above and below: the section and the kit's hero add one each, 224px together */
+/* Blank space above the photo: the kit's full 14rem in tall windows. Shorter ones get as much as leaves
+   the CV button in sight (menu and biography down to the button take 42rem), but at least 6rem. */
 .hero-panel { padding-block: 0; }
-.hero-panel .resume-biography { overflow: visible; padding-block: 4rem; }
+.hero-panel .resume-biography { overflow: visible; padding-block: 6rem 4rem; }
+@media (min-width: 1024px) {
+  .hero-panel .resume-biography { padding-top: clamp(6rem, 100vh - 43rem, 14rem); }
+}
 .hero-panel .md\:grid-cols-12 > .md\:col-span-4 { position: relative; }
 .hero-panel .md\:grid-cols-12 > .md\:col-span-4::before,
 .hero-panel .md\:grid-cols-12 > .md\:col-span-4::after {
@@ -330,10 +336,21 @@ a.hero-skill:hover, .dark a.hero-skill:hover { background: #ffcd00; border-color
   border-color: rgb(255 255 255 / 0.08);
 }
 #about .group.bg-gradient-to-br:hover { border-color: var(--color-primary-500); }
-/* One card per row: side by side, as the kit has them, the degrees don't fit on one line.
-   On phones they still wrap, and long words hyphenate. */
-@media (min-width: 768px) {
-  #about .grid.xl\:grid-cols-3 { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+/* Two cards side by side, each line unbroken, so the text is sized to fit: of the column's width, the
+   paddings, badges and gaps take 13.75rem, the two degrees 13.8em + 20.6em (adjust 34.4 when they
+   change), and 1rem stays spare. Where that would leave less than 15px for the degrees (windows under
+   about 1200px), the cards are stacked in full size. On phones long words hyphenate. */
+#about div:has(> .grid.xl\:grid-cols-3) { container-type: inline-size; }
+#about .grid.xl\:grid-cols-3 { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@container (min-width: 47rem) {
+  #about .grid.xl\:grid-cols-3 { display: flex; flex-wrap: wrap; --degree: min(1.25rem, (100cqi - 14.75rem) / 34.4); }
+  #about .grid.xl\:grid-cols-3 > .group { flex: 1 1 auto; padding: 1rem; }
+  #about .grid.xl\:grid-cols-3 > .group > .flex { align-items: center; gap: 0.75rem; }
+  #about .grid.xl\:grid-cols-3 .w-12.h-12.ring-1 { width: 3.5rem; height: 3.5rem; }
+  #about .grid.xl\:grid-cols-3 p { white-space: nowrap; }
+  #about .grid.xl\:grid-cols-3 p.text-xl { font-size: var(--degree); }
+  #about .grid.xl\:grid-cols-3 p.text-sm { font-size: min(0.875rem, var(--degree) * 0.8); }
+  #about .grid.xl\:grid-cols-3 p.text-base { font-size: min(1rem, var(--degree) * 0.87); }
 }
 #about .group.bg-gradient-to-br p.text-xl { overflow-wrap: break-word; hyphens: auto; }
 

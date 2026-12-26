@@ -1,7 +1,6 @@
 {{/*
   Site override of the kit's Biography 3 hero (modules/blox/blox/resume-biography-3/block.html).
-  Two local additions, marked "Local addition (bozhang)", and a larger Interests heading, the same size
-  as Biography and Education; the rest is the kit's template unchanged:
+  Two local additions, marked "Local addition (bozhang)"; the rest is the kit's template unchanged:
     - `content.highlights`: highlighted roles (e.g. Steward of DeepBlizzard) under the affiliations
     - `content.skills`: skill groups shown under the interests (heading: `content.headings.skills`)
   When updating the kit, copy its new block.html here and re-insert the two marked snippets.
@@ -546,7 +545,7 @@
                 {{ $interests_heading = $interests_heading_raw }}
               {{ end }}
             {{ end }}
-            <h3 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">{{ $interests_heading | markdownify }}</h3>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white tracking-tight">{{ $interests_heading | markdownify }}</h3>
           </div>
           <div class="flex flex-wrap gap-3">
             {{ range $interests }}
@@ -579,7 +578,7 @@
             {{ if eq (printf "%T" $skills_heading_raw) "string" }}
               {{ with strings.TrimSpace $skills_heading_raw }}{{ $skills_heading = . }}{{ end }}
             {{ end }}
-            <h3 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">{{ $skills_heading | markdownify }}</h3>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white tracking-tight">{{ $skills_heading | markdownify }}</h3>
           </div>
           <dl class="hero-skill-groups">
             {{ range $skills }}
