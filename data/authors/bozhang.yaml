@@ -69,7 +69,14 @@ experience:
     start: 2024-04-16
     end: 2025-08-01
     icon: custom/SCI-logo
-    summary: Salt Lake City, Utah
+    summary: |
+      Salt Lake City, Utah
+
+      - Designed and developed the remote-execution (FaaS) module of the [National Data Platform (NDP)](/projects/ndp/).
+      - Integrated NDP with [DataSpaces](/projects/dataspaces/) and added a production data adaptor with persistent storage.
+      - Explored resilient data staging across deep memory hierarchies.
+      - Added support for user-defined in-situ processing on GPUs.
+      - Modeled the performance trade-offs between CPU-only and GPU-involved in-situ processing.
   - role: Graduate Teaching & Research Assistant
     org: University of Utah
     start: 2022-01-01
@@ -79,24 +86,44 @@ experience:
       Salt Lake City, Utah
 
       In collaboration with NASA and Oak Ridge National Laboratory.
+
+      - Built [DataSpaces-GPU](/publications/zhang2023optimizing/), a GPU-aware data exchange abstraction over GPUDirect RDMA with minimal API changes, cutting data-movement time by up to 53% (sender) and 40% (receiver), with scaling shown to 256 GPUs.
+      - Proposed [Dual-Channel Dual-Staging](/publications/zhang2024dual/) for I/O portability across supercomputers, saving up to 75% of data-exchange time, with scaling shown to 512 GPUs on three platforms.
+      - Implemented CUDA kernels for random access to multidimensional data.
+      - Evaluated I/O performance on Mellanox EDR, HDR100/200, and HPE Slingshot&nbsp;10/11 systems.
+      - Ported an HPC-based scientific data indexing and I/O system to the AWS cloud for NASA.
   - role: Research Scientist Intern
     org: Neural Processor Lab, Samsung Semiconductor, Inc.
     start: 2023-05-15
     end: 2023-08-04
     icon: custom/Samsung-logo
-    summary: San Jose, California
+    summary: |
+      San Jose, California
+
+      - Profiled the [Open Catalyst Project](https://opencatalystproject.org/) on GPU-dense clusters.
+      - Worked closely with hardware and software teams on neural network co-design.
   - role: Research Engineering/Scientist Professional
     org: Texas Advanced Computing Center
     start: 2022-05-21
     end: 2022-08-15
     icon: custom/TACC-logo
-    summary: Austin, Texas
+    summary: |
+      Austin, Texas
+
+      - Accelerated [OpenFold](/projects/openfold/) on GPU-dense supercomputers.
+      - Fixed OpenFold's checkpoint/restart for time-limited runs.
+      - Explored scalable optimizers, such as LAMB and K-FAC, to accelerate neural network training.
   - role: Intern, Summer Internships in Parallel Computational Science
     org: National Center for Atmospheric Research
     start: 2021-05-21
     end: 2021-07-31
     icon: custom/CISL-logo
-    summary: Boulder, Colorado
+    summary: |
+      Boulder, Colorado
+
+      - Built a staging-based I/O subsystem for the GPU version of the MURaM radiative MHD code.
+      - Implemented asynchronous I/O for data exchange between GPU applications.
+      - Explored GPUDirect as the network layer for GPU data exchange in OpenACC.
   - role: Graduate Teaching & Research Assistant
     org: Rutgers University–New Brunswick
     start: 2018-08-26
@@ -106,3 +133,7 @@ experience:
       New Brunswick, New Jersey
 
       In collaboration with Sandia National Laboratories. Transferred to the University of Utah with my advisor, Dr. Manish Parashar.
+
+      - Integrated resilient DataSpaces into the [Kokkos](https://github.com/kokkos/kokkos) ecosystem as [Kokkos Staging Space](/publications/zhang2022assembling/).
+      - Proposed a self-adaptive data layout transformation mechanism in staging.
+      - Explored in-situ compression to reduce the data staging I/O bottleneck.
