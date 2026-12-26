@@ -20,13 +20,13 @@ sections:
         - Program Committee Member, [SC’27](https://sc27.supercomputing.org/) (Data Analytics, Visualization, & Storage track)
         - Program Committee Member, Supercomputing India ([SCI’27](https://sci27.supercomputingindia.org/))
         - Technical Program Committee Member, [CLOUD COMPUTING’24–27](https://www.iaria.org/conferences/CLOUDCOMPUTING.html)
-        - Website Chair, [IPDPS’27](https://www.ipdps.org/ipdps2027/)
+        - Website Co-Chair, [IPDPS’27](https://www.ipdps.org/ipdps2027/)
+        - Program Committee Member, HiPC’26 (AI track)
         - Journal Reviewer, [Concurrency and Computation: Practice and Experience](https://onlinelibrary.wiley.com/journal/15320634), 2024–2026
         - Journal Reviewer, [ACM Transactions on Autonomous and Adaptive Systems](https://dl.acm.org/journal/taas), 2026
-        - Conference Reviewer, HiPC’26
         - Workshop Reviewer, [Agent Skills’26](https://www.agentskills-workshop.org/)
         - Mentor, [SC’25](https://sc25.supercomputing.org/) and [SC’26](https://sc26.supercomputing.org/) Mentor–Protégé Program
-        - Publicity Chair, UCC’25 and BDCAT’25
+        - Publicity Co-Chair, UCC’25 and BDCAT’25
         - Remote Session Host, [ICPP’23](https://icpp23.sci.utah.edu/)
         - Journal Reviewer, [Pattern Recognition](https://www.sciencedirect.com/journal/pattern-recognition), 2023
         - Artifact Evaluation Reviewer, [EuroSys’23](https://2023.eurosys.org/) (spring and fall)

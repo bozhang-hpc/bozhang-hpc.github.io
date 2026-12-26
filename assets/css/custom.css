@@ -186,11 +186,14 @@ img.featured-image[src^="/projects/"] { aspect-ratio: 2 / 1; object-fit: cover; 
 }
 .hero-panel .md\:grid-cols-12 > .md\:col-span-4::before { left: -100vw; right: -5px; background: #ffcd00; }
 .hero-panel .md\:grid-cols-12 > .md\:col-span-4::after { right: 9px; width: 8px; background: var(--hero-base); }
+/* The six icon buttons: a little smaller and closer than the kit's, so that the row stays on the gold */
+.hero-panel .md\:grid-cols-12 > .md\:col-span-4 > .flex-wrap { gap: 0.5rem; }
+.hero-panel .md\:grid-cols-12 > .md\:col-span-4 > .flex-wrap > a { width: 2.75rem; height: 2.75rem; }
 @media (min-width: 1024px) and (max-width: 1279.98px) {
-  /* Small laptops: a wider photo column and closer icons, so everything in it stays on the gold */
+  /* Small laptops: a wider photo column and smaller icons, for the same reason */
   .hero-panel .md\:grid-cols-12 { grid-template-columns: 23rem minmax(0, 1fr); }
   .hero-panel .md\:grid-cols-12 > * { grid-column: auto; }
-  .hero-panel .md\:grid-cols-12 > .md\:col-span-4 > .flex-wrap { gap: 0.625rem; }
+  .hero-panel .md\:grid-cols-12 > .md\:col-span-4 > .flex-wrap > a { width: 2.5rem; height: 2.5rem; }
 }
 @media (max-width: 1023.98px) {
   /* Phones and tablets: one column, with a gold band behind the photo and name that has a slanted

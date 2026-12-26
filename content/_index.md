@@ -32,7 +32,7 @@ sections:
       skills:
         - name: Coding
           icon: code-bracket
-          items: ['**C/C++**', Python, MPI, CUDA]
+          items: ['**C/C++**', CUDA, MPI, Kokkos, Python]
         - name: HPC Platforms
           icon: server-stack
           items:

@@ -6,7 +6,7 @@ tags:
   - Collaboration
 date: '2024-04-16T00:00:00Z'
 # Shown as "Last updated on ..." below the description
-lastmod: '2026-12-25T00:00:00Z'
+lastmod: '2026-12-26T00:00:00Z'
 
 links:
   - type: site
@@ -24,7 +24,7 @@ links:
 
 The National Data Platform is an NSF-funded data ecosystem that helps researchers and educators find, share, and use scientific data. It builds on existing national cyberinfrastructure and was launched by the San Diego Supercomputer Center and the University of Utah's Scientific Computing and Imaging (SCI) Institute.
 
-As a postdoctoral researcher at the SCI Institute, I integrated NDP with [DataSpaces](/projects/dataspaces/), added a data adaptor for persistent storage, and designed a remote-execution stack that extends NDP with function-as-a-service (FaaS).
+As a postdoctoral researcher at the SCI Institute, I designed and developed NDP's remote-execution module, which offers function-as-a-service (FaaS). I also integrated NDP with [DataSpaces](/projects/dataspaces/) and added a data adaptor for persistent storage.
 
 The project received two Editors' Choice Awards in 2024:
 

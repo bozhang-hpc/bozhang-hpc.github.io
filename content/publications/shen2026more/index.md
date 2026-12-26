@@ -23,8 +23,13 @@ links:
     url: https://arxiv.org/pdf/2611.08947
   - type: code
     url: https://github.com/dinglhmds/More-with-Less-Efficient-Parallel-Scientific-Code-Translation-via-an-Agent-Skill-Workflow
+  # The DOI (10.1109/SCW72768.2026.00147) wasn't active yet in December 2026, so for now this button
+  # opens the paper's page at the IEEE Computer Society, as on the CV. Once the DOI works, delete this
+  # link and add `doi: "10.1109/SCW72768.2026.00147"` to the identifiers below.
+  - type: doi
+    url: https://store.computer.org/csdl/proceedings-article/sc-w/2026/122100b008/2lkuEGyrA5O
 
-# Standard identifiers for auto-linking (add `doi` once the SC26 workshop proceedings are out)
+# Standard identifiers for auto-linking
 hugoblox:
   ids:
     arxiv: "2611.08947"

@@ -1,5 +1,5 @@
 ---
-title: "Optimizing Data Movement for GPU-Based In-Situ Workflow using GPUDirect RDMA"
+title: "Optimizing Data Movement for GPU-Based In-Situ Workflow Using GPUDirect RDMA"
 authors:
 - bozhang
 - Philip E Davis

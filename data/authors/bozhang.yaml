@@ -11,7 +11,7 @@ role: Assistant Professor
 bio: |
   Bo Zhang is an assistant professor in the [Department of Computer Science](https://www.mtu.edu/cs/) at Michigan Technological University. His research aims to make scientific software and workflows fast and portable across heterogeneous supercomputers. His work to date has centered on I/O abstractions for in-situ workflows on GPU-dense supercomputers. More recently, he has been building LLM-based agents that translate parallel scientific code between programming models such as CUDA, OpenMP, and SYCL. His interests also include extreme-scale data management, the edge-cloud-HPC continuum, and digital twin workflows.
 
-  Before joining Michigan Tech, he was a postdoctoral research associate in the Scientific Computing and Imaging (SCI) Institute at the University of Utah, where he also received his Ph.D. in Computer Science in 2024 under the supervision of [Prof. Manish Parashar](https://www.manishparashar.org/). He received his bachelor's degree in telecommunication engineering from Beijing University of Posts and Telecommunications in 2018.
+  Before joining Michigan Tech, he was a postdoctoral research associate in the Scientific Computing and Imaging (SCI) Institute at the University of Utah, where he also received his Ph.D. in Computer Science in 2024 under the supervision of [Prof. Manish Parashar](https://www.manishparashar.org/). He received his bachelor's degree in telecommunications engineering from Beijing University of Posts and Telecommunications in 2018.
 
 affiliations:
   - name: Michigan Technological University
@@ -24,6 +24,9 @@ links:
   - icon: academicons/google-scholar
     url: https://scholar.google.com/citations?user=MiRXDGYAAAAJ&hl=en
     label: Google Scholar
+  - icon: academicons/orcid
+    url: https://orcid.org/0000-0002-9714-2827
+    label: ORCID
   - icon: brands/github
     url: https://github.com/bozhang-hpc
     label: GitHub
@@ -36,8 +39,8 @@ links:
 
 interests:
   - High-Performance Computing
-  - Exascale Data Management
-  - LLM-Based Code Translation
+  - Extreme-Scale Data Management and In-Situ Workflows
+  - LLM Agents for Scientific Code Translation
   - Edge-Cloud-HPC Continuum
   - Digital Twin Workflows
 
@@ -45,11 +48,11 @@ interests:
 # Logos live in assets/media/icons/custom/ and are referenced as `custom/<file name>`.
 education:
   - degree: Ph.D. in Computer Science
-    institution: The University of Utah
+    institution: University of Utah
     year: "2024"
     end: "2024"
     icon: custom/UU-logo
-  - degree: B.E. in Telecommunication Engineering
+  - degree: B.E. in Telecommunications Engineering
     institution: Beijing University of Posts and Telecommunications
     year: "2018"
     end: "2018"
@@ -61,23 +64,23 @@ experience:
     start: 2025-08-11
     icon: custom/MichiganTech-logo
     summary: Houghton, Michigan
-  - role: Post-Doctoral Research Associate
-    org: Scientific Computing and Imaging Institute, The University of Utah
+  - role: Postdoctoral Research Associate
+    org: Scientific Computing and Imaging Institute, University of Utah
     start: 2024-04-16
     end: 2025-08-01
     icon: custom/SCI-logo
     summary: Salt Lake City, Utah
   - role: Graduate Teaching & Research Assistant
-    org: The University of Utah
+    org: University of Utah
     start: 2022-01-01
-    end: 2024-04-15
+    end: 2024-03-31
     icon: custom/UU-logo
     summary: |
       Salt Lake City, Utah
 
-      Collaborate with Sandia National Lab, Oak Ridge National Lab and NASA.
-  - role: Intern, Neural Processor Lab Research Scientist
-    org: Samsung Semiconductor, Inc.
+      In collaboration with NASA and Oak Ridge National Laboratory.
+  - role: Research Scientist Intern
+    org: Neural Processor Lab, Samsung Semiconductor, Inc.
     start: 2023-05-15
     end: 2023-08-04
     icon: custom/Samsung-logo
@@ -88,7 +91,7 @@ experience:
     end: 2022-08-15
     icon: custom/TACC-logo
     summary: Austin, Texas
-  - role: Summer Internships in Parallel Computational Science
+  - role: Intern, Summer Internships in Parallel Computational Science
     org: National Center for Atmospheric Research
     start: 2021-05-21
     end: 2021-07-31
@@ -100,6 +103,6 @@ experience:
     end: 2021-12-31
     icon: custom/Rutgers-logo
     summary: |
-      Piscataway, New Jersey
+      New Brunswick, New Jersey
 
-      Collaborate with Sandia National Lab. (Transfer to The University of Utah with my advisor, Dr. Manish Parashar.)
+      In collaboration with Sandia National Laboratories. Transferred to the University of Utah with my advisor, Dr. Manish Parashar.

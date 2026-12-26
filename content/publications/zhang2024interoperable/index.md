@@ -9,7 +9,7 @@ show_date: false
 publication_types: ['thesis']
 # Publication venue (structured)
 publication:
-  name: "Ph.D. Dissertation, The University of Utah"
+  name: "Ph.D. Dissertation, University of Utah"
 # Venue box in publication lists (see layouts/_partials/views/citation.html)
 venue_abbr: "Ph.D. Thesis"
 # From the final version (ProQuest)
