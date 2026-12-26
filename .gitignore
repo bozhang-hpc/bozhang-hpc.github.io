@@ -1,72 +1,68 @@
-# ============================================================================
-# Hugo Site .gitignore
-# ============================================================================
+# This repository is public, and every push to `master` publishes the website, so keep out what is
+# generated, what is private and what only matters on one computer.
 
-# ============================================================================
-# Hugo Build Artifacts
-# ============================================================================
+# --- Generated ----------------------------------------------------------------
 
-# Generated site output
-public/
-
-# Hugo resources (processed assets)
-resources/
-
-# Hugo build lock
+# By Hugo: the preview's pages and processed pictures (they aren't fit for publishing)
+/public/
+/resources/
+/hugo_stats.json
+/assets/jsconfig.json
 .hugo_build.lock
 
-# Hugo stats
-hugo_stats.json
-
-# Auto-generated JS config
-**/assets/jsconfig.json
-
-# ============================================================================
-# Node.js & Package Managers
-# ============================================================================
-
-# Dependencies
+# By `pnpm install`
 node_modules/
+.pnpm-store/
 
-# ============================================================================
-# Environment & Configuration
-# ============================================================================
-
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# ============================================================================
-# Generated Content
-# ============================================================================
-
-# Pagefind search index
+# By Pagefind: the search index
 pagefind/
-static/pagefind/
 
-# Numbers for the globe on the home page (the publishing workflow adds them)
-data/visitors.json
+# By the publishing workflow and its scripts: the CV's PDF and the numbers for the visitor globe
+/cv/
+/visitors/
+/data/visitors.json
+__pycache__/
 
-# ============================================================================
-# Operating System
-# ============================================================================
+# --- Private ------------------------------------------------------------------
 
-# macOS
+# Tokens and keys belong in the repository's secrets on GitHub (see README.md)
+.env
+.env.*
+*.key
+*.pem
+
+# The CV's source stays on Overleaf
+*.tex
+
+# Syllabi, assignments and grades: a file in a course's folder would be published with its page
+/content/teaching/**/*.pdf
+/content/teaching/**/*.doc
+/content/teaching/**/*.docx
+/content/teaching/**/*.ppt
+/content/teaching/**/*.pptx
+/content/teaching/**/*.xls
+/content/teaching/**/*.xlsx
+/content/teaching/**/*.csv
+/content/teaching/**/*.zip
+
+# --- This computer ------------------------------------------------------------
+
+# macOS and Windows
 .DS_Store
-.DS_Store?
 ._*
-
-# Windows
 Thumbs.db
-Desktop.ini
+desktop.ini
 
-# Linux
+# Editors and Claude Code
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/
+*.swp
 *~
 
-# ============================================================================
-# Logs & Temporary Files
-# ============================================================================
+# Office programs' temporary files
+~$*
 
+# Logs
 *.log
-npm-debug.log*

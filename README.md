@@ -1,71 +1,128 @@
 # Bo Zhang's Personal Website
 
-This repository holds the source files for my personal website.
+The source of <https://www.bozhang-hpc.com/>. It is built with the [Hugo Blox Academic CV template](https://github.com/HugoBlox/hugo-theme-academic-cv), styled in Michigan Tech gold and black, and published with GitHub Pages.
 
-The website is built with the [Hugo Blox Academic CV template](https://github.com/HugoBlox/hugo-theme-academic-cv) on the [Hugo Blox Kit](https://github.com/HugoBlox/kit), styled in Michigan Tech gold and black, and published with GitHub Pages at <https://www.bozhang-hpc.com/>.
+**Contents:** [Updating the website](#updating-the-website) · [Where things live](#where-things-live) · [Publishing](#publishing) · [CV](#cv) · [Visitor globe](#visitor-globe) · [If something stops working](#if-something-stops-working) · [License](#license)
 
-## Local preview
+## Updating the website
 
-Requires Hugo extended 0.162.0, Go, Node.js 22 and pnpm.
+1. Start the preview and open <http://localhost:1313/>. Edits show up by themselves. If a new file doesn't, press Ctrl+C and start the preview again.
 
-```bash
-pnpm install
-pnpm dev
-```
+   ```bash
+   pnpm dev
+   ```
+
+2. Edit the files listed under [Where things live](#where-things-live).
+
+3. Put the change online. **Every push to `master` is public** within about ten minutes.
+
+   ```bash
+   git add -A
+   git commit -m "Describe the change"
+   git push
+   ```
+
+To take back a change that is already online, run `git revert <commit>` and push again.
+
+The preview differs from the published site in two ways: search finds nothing, and the visitor globe shows sample numbers.
+
+On a new computer, install Hugo extended 0.162.0, Go, Node.js 22 or newer, and pnpm 10, then run `pnpm install` once.
 
 ## Where things live
 
-- Profile, education, experience and awards: `data/authors/bozhang.yaml`
-- Home page sections: `content/_index.md`, including the skills and the DeepBlizzard steward highlight in the hero (rendered by the site's copy of the hero block, `layouts/_partials/hbx/blocks/resume-biography-3/block.html`)
-- Publications: `content/publications/<paper>/index.md`; `venue_abbr` and `badges` set the venue box and ranking tags in publication lists (`layouts/_partials/views/citation.html`)
-- Projects: `content/projects/<project>/index.md`
-- Students: `content/students.md`. To show a photo instead of the initials, put it in `assets/media/students/` and add `photo: <file name>` to the student's entry.
-- Visitor globe next to Contact: `layouts/_partials/hbx/blocks/visitors/block.html` and `assets/js/visitors-globe.js`; see [Visitor globe](#visitor-globe)
-- Michigan Tech colors and custom styles: `assets/css/custom.css` and `data/themes/`
+| What | Where |
+| --- | --- |
+| Name, links, bio, interests, education, experience, awards | `data/authors/bozhang.yaml` |
+| Photo | `assets/media/authors/bozhang.jpg` |
+| Home page: its sections, the skills, the DeepBlizzard badge, the address | `content/_index.md` |
+| Papers | `content/publications/<paper>/` |
+| Projects | `content/projects/<project>/` |
+| Courses | `content/teaching/<year>-<term>-<number>/` |
+| Students | `content/students.md` |
+| Service | `content/service.md` |
+| CV | on Overleaf, see [CV](#cv) |
+| Menu | `config/_default/menus.yaml` |
+| Logos | `assets/media/icons/custom/` |
+| Colors and styles | `data/themes/mtu.yaml` and `assets/css/custom.css` |
+| Parts of pages that differ from the template | `layouts/` |
+| Other settings, such as the footer | `config/_default/` |
+
+### Adding something
+
+- **A paper:** copy the folder of a similar one, then change `index.md` and `cite.bib` (for the Cite button). `venue_abbr` is the text in the gold box, and `badges` are the tags under it, such as `CCF-C`. With `featured: true`, the paper also appears under Featured Publications on the home page, where three fit in a row; `featured.png` is its picture.
+- **A project:** copy a folder in the same way. A link with `icon: custom/trophy` becomes a gold award badge.
+- **A course:** copy a folder and change `index.md`. The text above `<!--more-->` also appears on the Teaching page. `date` is the first day of class, and the newest course comes first. The editable drawings behind the pictures are in `assets/media/teaching/`.
+- **A student:** add an entry to `content/students.md`. To show a photo instead of the initials, put it in a new folder `assets/media/students/` and add `photo: <file name>` to the entry.
+
+Everything in a paper's, project's or course's folder is published with the page. To keep syllabi and assignments off the website, Git ignores PDF and Office files in the course folders.
 
 ## Publishing
 
-Every push to `master` goes live: [deploy.yml](.github/workflows/deploy.yml) builds the site and publishes it, which can take up to ten minutes. If the build fails, the site online stays as it was.
+[deploy.yml](.github/workflows/deploy.yml) builds the site and puts it online
 
-The CV comes from Overleaf. Every night at about 3:30 am Eastern, and whenever the site is published, the same workflow downloads the Overleaf project. If the CV has changed, it builds the PDF and publishes it at <https://www.bozhang-hpc.com/cv/BoZhang_CV.pdf> (<https://www.bozhang-hpc.com/cv/> opens it too). Only the PDF is published, without the phone number; the LaTeX source stays on Overleaf. If the CV can't be updated, the site keeps the PDF that is online.
+- after every push to `master`,
+- every night at about 3:30 am Eastern (4:30 am in summer), if the CV or the number of visits has changed, and
+- when you click **Run workflow** under **Actions > Publish website**.
 
-To publish right away, open **Actions > Publish website** and click **Run workflow**. The CV settings are at the top of [scripts/cv.sh](scripts/cv.sh): the main document (now `cv_8.tex`), the PDF's name, and whether to show the phone number.
+If the build fails, the site online stays as it was.
 
-The numbers on the visitor globe are updated by the same nightly run; see [Visitor globe](#visitor-globe).
+These settings are needed once, in this repository on GitHub:
 
-### One-time setup
+- **Settings > Pages:** the **Source** is **GitHub Actions**, and the custom domain is `www.bozhang-hpc.com`.
+- **Settings > Secrets and variables > Actions:** the secrets below, each added with **New repository secret**.
 
-1. **Overleaf token.** Open the CV project on Overleaf, click **Integrations** on the left, then **Git**. The dialog shows the project's address, `https://git.overleaf.com/<project ID>`. Click **Generate token** and copy the token; Overleaf shows it only once.
-2. **Secrets.** In this repository, open **Settings > Secrets and variables > Actions** and add two with **New repository secret**: `OVERLEAF_TOKEN` and `OVERLEAF_PROJECT_ID`. The token opens every project in the Overleaf account, so keep it nowhere else.
-3. **Source.** Under **Settings > Pages**, set **Source** to **GitHub Actions**, and check that the custom domain is still `www.bozhang-hpc.com`. Do this before pushing this version of the site to `master`; until then, GitHub publishes the files on `master` as they are.
+| Secret | What it is |
+| --- | --- |
+| `OVERLEAF_TOKEN`, `OVERLEAF_PROJECT_ID` | access to the [CV](#cv) on Overleaf |
+| `GOATCOUNTER_CODE`, `GOATCOUNTER_TOKEN` | access to the numbers for the [visitor globe](#visitor-globe); the site works without them |
 
-### If it stops working
+The versions are fixed, so nothing changes by itself: the template's in `go.mod` and Hugo's in `hugoblox.yaml`. Some files in `layouts/` replace files of the template, so compare the two when upgrading it.
 
-GitHub emails you when a run fails, and the run's page says why:
+## CV
 
-- **Overleaf refused the token.** Tokens expire after a year. Create a new one in the [Overleaf account settings](https://www.overleaf.com/user/settings), then update the `OVERLEAF_TOKEN` secret.
-- **The CV did not build.** The message gives the file and line. The workflow uses pdfLaTeX, so set the project's compiler on Overleaf to pdfLaTeX to see the same result there.
-- **The finished CV shows a phone number.** The number is written in a way that [scripts/cv_phone.py](scripts/cv_phone.py) doesn't recognize, so nothing was published. Write it as in +1 (906) 555-0100.
-- **GitHub says the scheduled workflow is or will be disabled.** Open **Actions > Publish website** and click **Enable workflow**.
-- **GoatCounter refused the API key.** Create a new one as described below, then update the `GOATCOUNTER_TOKEN` secret. Until then, the globe keeps the numbers that are online.
+The CV is edited only on Overleaf. Every night, and whenever the site is published, the workflow downloads the Overleaf project. If the CV has changed, it builds the PDF and publishes it at <https://www.bozhang-hpc.com/cv/BoZhang_CV.pdf> (<https://www.bozhang-hpc.com/cv/> opens it too). To get a change online right away, use **Run workflow**.
+
+- **Only the PDF is published**, without the phone number. The LaTeX source stays on Overleaf.
+- **If the CV can't be updated**, the site keeps the PDF that is online.
+- **The website's own text doesn't follow the CV.** After changing the positions, awards, students, service or papers on the CV, change them here too.
+- **The settings are at the top of [scripts/cv.sh](scripts/cv.sh):** the main document (now `cv_8.tex`), the PDF's name, and whether to show the phone number.
+
+### Setup
+
+1. Open the CV project on Overleaf, click **Integrations** on the left, then **Git**. The dialog shows the project's address, `https://git.overleaf.com/<project ID>`. Save the ID as the secret `OVERLEAF_PROJECT_ID`.
+2. Click **Generate token** and save the token as the secret `OVERLEAF_TOKEN`. Overleaf shows it only once. It opens every project in the Overleaf account, so keep it nowhere else.
 
 ## Visitor globe
 
-The last section of the home page shows where visits come from. [GoatCounter](https://www.goatcounter.com/) counts them, without cookies and without storing IP addresses. Every night, [scripts/visitors.py](scripts/visitors.py) gets the new numbers for the globe. A visitor who opens three pages counts as three page visits.
+The last section of the home page shows where visits come from. [GoatCounter](https://www.goatcounter.com/) counts them, without cookies and without storing IP addresses. Every night, [scripts/visitors.py](scripts/visitors.py) gets the new numbers. A visitor who opens three pages counts as three page visits.
 
-- **It appears by itself at 10 page visits**; until then, Contact fills the whole row. The limit is at the top of the script.
-- **The local preview always shows sample numbers**, marked as such. Only the published site counts visits.
+- **It appears by itself at 10 page visits.** Until then, Contact fills the whole row. The limit is at the top of the script.
 - **To leave out your own visits**, open <https://www.bozhang-hpc.com/#toggle-goatcounter> once in each browser you use. Opening it again counts them again.
 
 ### Setup
 
-1. **Account.** [Sign up at GoatCounter](https://www.goatcounter.com/signup), then open the link in the email it sends. The **Account name** is public, because every page of the site names it.
-2. **API key.** Signed in there, click your email name at the top right, then **API**. Under **Add new API Token**, tick only **Read statistics** and click **Add new**.
-3. **Secrets.** Add two, on the same page as the Overleaf ones: `GOATCOUNTER_CODE` (the account name) and `GOATCOUNTER_TOKEN` (the key).
-4. **Start counting.** Open **Actions > Publish website** and click **Run workflow**.
+1. [Sign up at GoatCounter](https://www.goatcounter.com/signup), then open the link in the email it sends. Save the **Account name** as the secret `GOATCOUNTER_CODE`. The name is public, because every page of the site contains it.
+2. Signed in there, click your email name at the top right, then **API**. Under **Add new API Token**, tick only **Read statistics** and click **Add new**. Save the key as the secret `GOATCOUNTER_TOKEN`.
+3. Click **Run workflow** to start counting.
 
 ### Sources
 
 - **Earth** (`assets/media/visitors-earth.webp`): NASA's [Blue Marble: Next Generation](https://commons.wikimedia.org/wiki/File:Blue_Marble_Next_Generation_%2B_topography_%2B_bathymetry.jpg), shaded with the heights of NOAA's [ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model). Both may be used freely.
 - **Borders** (`assets/js/visitors-borders.json`): the land borders in the [UN's simplified geodata](https://geoportal.un.org/), so that the globe agrees with the UN's maps. Dashed lines are the ones that the UN marks as not final. For non-commercial use only.
 - **Positions of the dots** (`scripts/visitors-places.json`): [Natural Earth](https://www.naturalearthdata.com/), public domain.
+
+## If something stops working
+
+GitHub sends an email when a run fails, and the run's page under **Actions** says why:
+
+- **Overleaf refused the token.** Tokens expire after a year. Create a new one in the [Overleaf account settings](https://www.overleaf.com/user/settings), then update the secret `OVERLEAF_TOKEN`.
+- **The CV did not build.** The message gives the file and line. The workflow uses pdfLaTeX, so set the project's compiler on Overleaf to pdfLaTeX to see the same result there.
+- **The finished CV shows a phone number.** The number is written in a way that [scripts/cv_phone.py](scripts/cv_phone.py) doesn't recognize, so nothing was published. Write it as in +1 (906) 555-0100.
+- **GoatCounter refused the API key.** Create a new one as described above, then update the secret `GOATCOUNTER_TOKEN`. Until then, the globe keeps the numbers that are online.
+- **GitHub says that the scheduled workflow is or will be disabled.** Open **Actions > Publish website** and click **Enable workflow**.
+
+The branch `old-site` holds the website that this one replaced in December 2026.
+
+## License
+
+The website's content is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), and the template's code under the [MIT License](LICENSE.md). Logos belong to their organizations, papers to their publishers and authors, and the [globe's sources](#sources) have their own terms.

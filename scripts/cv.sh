@@ -124,7 +124,7 @@ build() {
 
   # 2. Build a copy of the project, with pdfLaTeX and Biber
   work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
+  trap 'rm -rf "$work" 2>/dev/null || true' EXIT # a leftover must not turn a finished CV into a failure
   cp -R "$project/." "$work"
 
   if [ "$HIDE_PHONE" = true ]; then

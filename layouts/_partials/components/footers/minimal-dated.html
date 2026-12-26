@@ -1,4 +1,6 @@
-{{/* The kit's minimal footer, where {updated} in the copyright notice (config/_default/params.yaml) becomes
-     the month in which the site was last built, such as 2026/12 */}}
+{{/* The kit's minimal footer with two changes: {updated} in the copyright notice (config/_default/params.yaml)
+     becomes the month in which the site was last built, such as 2026/12, and the license icons get one link
+     instead of two (the kit opens it twice) */}}
 {{- $updated := (now | time.In "America/Detroit").Format "2006/01" -}}
-{{- partial "components/footers/minimal.html" . | replaceRE `\{updated\}` $updated | safeHTML -}}
+{{- $footer := partial "components/footers/minimal.html" . | replaceRE `\{updated\}` $updated -}}
+{{- $footer | replaceRE `(<a [^>]*aria-label="Creative Commons">\s*){2}` "$1" | safeHTML -}}

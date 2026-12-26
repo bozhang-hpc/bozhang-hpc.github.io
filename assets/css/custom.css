@@ -109,7 +109,7 @@ a.bg-gradient-to-r.from-primary-600.to-secondary-600:hover {
   color: var(--hb-color-footer-fg);
   margin-top: 6rem;
 }
-.page-footer footer { color: inherit; margin-top: 0; padding-top: 2rem; }
+.page-footer footer { color: inherit; margin-top: 0; padding: 2rem 1.5rem 0; text-wrap: balance; }
 .page-footer footer a { color: inherit; }
 /* Hide the kit's "Build your site" button; the "Made with Hugo Blox" credit beside it stays */
 .page-footer [data-hbx="poweredby_cta"] { display: none; }
@@ -141,6 +141,15 @@ img.featured-image[src^="/projects/"] { aspect-ratio: 2 / 1; object-fit: cover; 
   background-color: var(--color-primary-500);
   color: #000;
   --tw-ring-color: rgb(0 0 0 / 0.2);
+}
+/* The same in publication lists, where the kit shows it as plain blue text */
+.view-citation [class~="text-sky-900"] {
+  padding: 0 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--color-primary-500);
+  color: #000;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Award links: a project link with the trophy icon (`icon: custom/trophy`, whose drawing is marked
@@ -241,8 +250,8 @@ img.featured-image[src^="/projects/"] { aspect-ratio: 2 / 1; object-fit: cover; 
    line before the title, echoing the edge of the hero's gold panel. An
    invisible copy after the title keeps centered titles centered.
    ────────────────────────────────────────────────────────────────────────── */
-:is(.hbb-section .text-3xl.font-bold, #contact h2, #visitors h2, article.prose > h1.lg\:text-6xl)::before,
-:is(.hbb-section .text-3xl.font-bold, #contact h2, #visitors h2, article.prose > h1.lg\:text-6xl)::after {
+:where(.hbb-section .text-3xl.font-bold, #contact h2, #visitors h2, article.prose > h1.lg\:text-6xl)::before,
+:where(.hbb-section .text-3xl.font-bold, #contact h2, #visitors h2, article.prose > h1.lg\:text-6xl)::after {
   content: "";
   display: inline-block;
   vertical-align: -0.08em;
@@ -251,8 +260,8 @@ img.featured-image[src^="/projects/"] { aspect-ratio: 2 / 1; object-fit: cover; 
   background: linear-gradient(90deg, #ffcd00 0 55%, transparent 0 75%, #ffcd00 0);
   transform: skewX(-14deg);
 }
-:is(.hbb-section .text-3xl.font-bold, #contact h2, #visitors h2, article.prose > h1.lg\:text-6xl)::before { margin-right: 0.5em; }
-:is(.hbb-section .text-3xl.font-bold, #contact h2, #visitors h2, article.prose > h1.lg\:text-6xl)::after { margin-left: 0.5em; visibility: hidden; }
+:where(.hbb-section .text-3xl.font-bold, #contact h2, #visitors h2, article.prose > h1.lg\:text-6xl)::before { margin-right: 0.5em; }
+:where(.hbb-section .text-3xl.font-bold, #contact h2, #visitors h2, article.prose > h1.lg\:text-6xl)::after { margin-left: 0.5em; visibility: hidden; }
 
 /* Same title size and place on every menu page: the kit sets the title of Publications, a list page,
    larger and higher than the others, and that of Projects larger and lower */
@@ -263,6 +272,12 @@ article.prose > h1.lg\:text-6xl {
 .page-body:has(> .max-w-prose > article.prose > h1.lg\:text-6xl) { margin-top: 6rem; }
 #projects > .max-w-7xl.py-16 { padding-top: 0; }
 #projects h2.text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+/* Phones: every title on one line. At this size, the longest ("Featured Publications") just fits, without
+   the invisible copy of the title marker */
+@media (max-width: 479.98px) {
+  :is(.hbb-section .text-3xl.font-bold, #projects h2.text-3xl, article.prose > h1.lg\:text-6xl) { font-size: 6.3vw; line-height: 1.2; }
+  :is(.hbb-section .text-3xl.font-bold, article.prose > h1.lg\:text-6xl)::after { content: none; }
+}
 /* The kit also leaves twice as much space above a publication list as above other lists */
 .container.max-w-3xl:has(> * > .view-citation) { margin-top: 2rem; }
 
@@ -438,7 +453,17 @@ a.pub-badge:hover { color: #fff; filter: brightness(1.12); }
    padding, so on narrow screens the entries touch the screen edges */
 @media (max-width: 819.98px) {
   .page-body > .flex.flex-col.items-center > .container.max-w-3xl { padding-inline: 1.5rem; }
+  .page-body > .flex.justify-center > article.container { padding-inline: 1.5rem; } /* the 404 page */
 }
+/* The 404 page's title is not centered, so it needs no invisible copy of the title marker */
+.page-body > .flex.justify-center > article.container > h1::after { content: none; }
+
+/* Very narrow phones: break words that are wider than a card, such as "Telecommunications" */
+@media (max-width: 359.98px) {
+  .page-body { overflow-wrap: break-word; hyphens: auto; }
+}
+/* Links to the previous and next page: in dark mode, the kit's arrows are almost as dark as the page */
+.dark .group.flex.no-underline > .text-neutral-700 { color: var(--color-neutral-400); }
 
 /* Venue on a featured card (layouts/_partials/views/article-grid.html): the same gold box */
 .card-venue {
@@ -452,6 +477,10 @@ a.pub-badge:hover { color: #fff; filter: brightness(1.12); }
 :has(> .card-venue) { column-gap: 0.5rem; } /* so that author, date and venue fit on one line */
 /* Paper pages: Bo Zhang's name in bold, as in the lists, and space between an abstract's paragraphs */
 main .group.inline-flex > img[alt="Bo Zhang"] + div { font-weight: 700; }
+/* A comma right after each author. The kit leaves it out before an author with a photo, puts a space
+   before the others, and can start a line with one. */
+main .group.inline-flex:has(+ .mr-1, + .group.inline-flex)::after { content: ","; margin-left: -0.375rem; }
+main .group.inline-flex + .mr-1 { display: none; }
 main > .max-w-prose.grid > div > p + p { margin-top: 1em; }
 
 /* Service page (content/service.md): one role per line, as on the reference page. The

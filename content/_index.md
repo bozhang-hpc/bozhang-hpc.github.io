@@ -1,7 +1,7 @@
 ---
 # Leave the homepage title empty to use the site title
 title: ''
-summary: Bo Zhang is an assistant professor in the Department of Computer Science at Michigan Technological University. Bo is looking for self-motivated Ph.D. students who are interested in the area of HPC, LLM-based code translation, cloud computing, and digital twins.
+summary: Bo Zhang is an assistant professor in the Department of Computer Science at Michigan Technological University. Bo is looking for self-motivated Ph.D. students who are interested in the areas of HPC, LLM-based code translation, cloud computing, and digital twins.
 date: 2022-10-24
 type: landing
 
@@ -73,7 +73,7 @@ sections:
       text: |-
         <div class="mtu-callout">
 
-        I am looking for self-motivated Ph.D. students who are interested in the area of HPC, LLM-based code translation, cloud computing, and digital twins. Interested candidates are strongly encouraged to contact me by [email](mailto:bo.zhang@mtu.edu), with your resume and transcripts.
+        I am looking for self-motivated Ph.D. students who are interested in the areas of HPC, LLM-based code translation, cloud computing, and digital twins. Interested candidates are strongly encouraged to contact me by [email](mailto:bo.zhang@mtu.edu) with their resume and transcripts.
 
         </div>
     design:
