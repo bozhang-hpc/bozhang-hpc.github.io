@@ -330,10 +330,10 @@ a.hero-skill:hover, .dark a.hero-skill:hover { background: #ffcd00; border-color
   border-color: rgb(255 255 255 / 0.08);
 }
 #about .group.bg-gradient-to-br:hover { border-color: var(--color-primary-500); }
-/* Two cards per row on wide screens: the kit's three columns squeeze long words
-   such as "Telecommunication" out of the card. Long words also hyphenate. */
-@media (min-width: 1280px) {
-  #about .grid.xl\:grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* One card per row: side by side, as the kit has them, the degrees don't fit on one line.
+   On phones they still wrap, and long words hyphenate. */
+@media (min-width: 768px) {
+  #about .grid.xl\:grid-cols-3 { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
 #about .group.bg-gradient-to-br p.text-xl { overflow-wrap: break-word; hyphens: auto; }
 
