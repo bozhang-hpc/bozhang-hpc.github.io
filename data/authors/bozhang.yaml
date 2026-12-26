@@ -137,3 +137,18 @@ experience:
       - Integrated resilient DataSpaces into the [Kokkos](https://github.com/kokkos/kokkos) ecosystem as [Kokkos Staging Space](/publications/zhang2022assembling/).
       - Proposed a self-adaptive data layout transformation mechanism in staging.
       - Explored in-situ compression to reduce the data staging I/O bottleneck.
+
+# Shown on the Experience page in this order. The CV also has travel grants and undergraduate awards.
+awards:
+  - title: HPCwire Editors' Choice Award
+    year: 2024
+    summary: "[Best Use of High Performance Data Analytics & Artificial Intelligence](https://www.hpcwire.com/2024-readers-editors-choice-best-use-of-high-performance-data-analytics-ai/), as a member of the [National Data Platform](/projects/ndp/) team"
+  - title: BigDATAwire Editors' Choice Award
+    year: 2024
+    summary: "[Top 3 Big Data and AI Open Source Projects to Watch](https://www.hpcwire.com/bigdatawire/2024-readers-editors-choice-awards/), as a member of the [National Data Platform](/projects/ndp/) team"
+  - title: IEEE-Eta Kappa Nu Honor Society
+    year: 2024
+    summary: Gamma Sigma Chapter
+  - title: Best Paper Candidate, Euro-Par 2023
+    year: 2023
+    summary: "[Optimizing Data Movement for GPU-Based In-Situ Workflow Using GPUDirect RDMA](/publications/zhang2023optimizing/), one of 4 candidates from 164 submissions"

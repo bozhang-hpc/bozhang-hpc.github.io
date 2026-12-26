@@ -1,0 +1,30 @@
+{{/* Awards: a card per award in the profile (`awards` in data/authors/bozhang.yaml), in the order given
+     there, drawn like the timelines above it on the Experience page, with a gold trophy. The kit's own
+     awards block looks different and needs full dates. */}}
+{{ $page := .wcPage }}
+{{ $content := .wcBlock.content }}
+{{ $profile := partial "functions/get_author_profile" $content.username }}
+<div class="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
+  <h2 class="mb-10 text-3xl font-bold text-gray-900 dark:text-white text-center">{{ $content.title }}</h2>
+  <div class="relative">
+    <div class="absolute left-4 sm:left-6 top-0 bottom-0 w-0.5 bg-primary-500"></div>
+    <div class="space-y-4">
+      {{ range $profile.awards }}
+      <div class="award group">
+        <div class="award-mark gold-circle group-hover:scale-110 transition-all duration-300">
+          {{ partial "functions/get_icon" (dict "name" "custom/trophy" "attributes" "class='w-6 h-6 sm:w-9 sm:h-9'") }}
+        </div>
+        <div class="bg-white dark:bg-white/[0.02] rounded-xl border border-gray-200 dark:border-white/[0.06] p-6 hover:bg-gray-50 dark:hover:bg-white/[0.04] hover:border-primary-300 dark:hover:border-primary-500/30 transition-all duration-300 group-hover:translate-x-1 shadow-sm dark:shadow-none">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ .title | $page.RenderString }}</h3>
+            <time class="text-sm text-gray-500 dark:text-gray-400 shrink-0">{{ .year }}</time>
+          </div>
+          {{ with .summary }}
+          <div class="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-400 leading-relaxed">{{ . | $page.RenderString }}</div>
+          {{ end }}
+        </div>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</div>

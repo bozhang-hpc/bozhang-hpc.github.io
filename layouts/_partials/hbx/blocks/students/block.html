@@ -1,0 +1,35 @@
+{{/* Students page: a card per student or team, with a photo, an icon or the initials in a gold circle.
+     The entries are in content/students.md. */}}
+{{ $page := .wcPage }}
+{{ $content := .wcBlock.content }}
+<div class="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
+  <h2 class="mb-10 text-3xl font-bold text-gray-900 dark:text-white text-center">{{ $content.title }}</h2>
+  <div class="students">
+    {{ range $content.people }}
+    <div class="student{{ if .wide }} student-wide{{ end }} bg-white dark:bg-white/[0.02] rounded-xl border border-gray-200 dark:border-white/[0.06] p-6 shadow-sm dark:shadow-none">
+      <div class="student-mark gold-circle">
+        {{ if .photo }}
+          {{ $photo := resources.Get (printf "media/students/%s" .photo) }}
+          {{ if not $photo }}{{ errorf "content/students.md: there is no photo assets/media/students/%s" .photo }}{{ end }}
+          {{ with $photo }}{{ with .Fill "192x192 webp" }}<img src="{{ .RelPermalink }}" width="64" height="64" alt="">{{ end }}{{ end }}
+        {{ else if .icon }}
+          {{ partial "functions/get_icon" (dict "name" .icon "attributes" "class='w-8 h-8'") }}
+        {{ else }}
+          {{ $names := split .name " " }}
+          {{- substr (index $names 0) 0 1 }}{{ substr (index (last 1 $names) 0) 0 1 -}}
+        {{ end }}
+      </div>
+      <div>
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ .name }}</h3>
+        <p class="font-medium text-primary-600 dark:text-primary-400">{{ .role }}</p>
+        {{ with .text }}
+        <div class="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-400 leading-relaxed">{{ . | $page.RenderString }}</div>
+        {{ end }}
+      </div>
+    </div>
+    {{ end }}
+  </div>
+  {{ with $content.note }}
+  <div class="mtu-callout prose dark:prose-invert max-w-none">{{ . | $page.RenderString }}</div>
+  {{ end }}
+</div>

@@ -15,10 +15,11 @@ pnpm dev
 
 ## Where things live
 
-- Profile, education and experience: `data/authors/bozhang.yaml`
+- Profile, education, experience and awards: `data/authors/bozhang.yaml`
 - Home page sections: `content/_index.md`, including the skills and the DeepBlizzard steward highlight in the hero (rendered by the site's copy of the hero block, `layouts/_partials/hbx/blocks/resume-biography-3/block.html`)
 - Publications: `content/publications/<paper>/index.md`; `venue_abbr` and `badges` set the venue box and ranking tags in publication lists (`layouts/_partials/views/citation.html`)
 - Projects: `content/projects/<project>/index.md`
+- Students: `content/students.md`. To show a photo instead of the initials, put it in `assets/media/students/` and add `photo: <file name>` to the student's entry.
 - Visitor globe next to Contact: `layouts/_partials/hbx/blocks/visitors/block.html` and `assets/js/visitors-globe.js`; see [Visitor globe](#visitor-globe)
 - Michigan Tech colors and custom styles: `assets/css/custom.css` and `data/themes/`
 
