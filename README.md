@@ -28,7 +28,7 @@ Every push to `master` goes live: [deploy.yml](.github/workflows/deploy.yml) bui
 
 The CV comes from Overleaf. Every night at about 3:30 am Eastern, and whenever the site is published, the same workflow downloads the Overleaf project. If the CV has changed, it builds the PDF and publishes it at <https://www.bozhang-hpc.com/cv/BoZhang_CV.pdf> (<https://www.bozhang-hpc.com/cv/> opens it too). Only the PDF is published, without the phone number; the LaTeX source stays on Overleaf. If the CV can't be updated, the site keeps the PDF that is online.
 
-To publish right away, open **Actions > Publish website** and click **Run workflow**. The CV settings (which document, the PDF's name, the phone number) are at the top of [scripts/cv.sh](scripts/cv.sh).
+To publish right away, open **Actions > Publish website** and click **Run workflow**. The CV settings are at the top of [scripts/cv.sh](scripts/cv.sh): the main document (now `cv_8.tex`), the PDF's name, and whether to show the phone number.
 
 The numbers on the visitor globe are updated by the same nightly run; see [Visitor globe](#visitor-globe).
 
@@ -44,6 +44,7 @@ GitHub emails you when a run fails, and the run's page says why:
 
 - **Overleaf refused the token.** Tokens expire after a year. Create a new one in the [Overleaf account settings](https://www.overleaf.com/user/settings), then update the `OVERLEAF_TOKEN` secret.
 - **The CV did not build.** The message gives the file and line. The workflow uses pdfLaTeX, so set the project's compiler on Overleaf to pdfLaTeX to see the same result there.
+- **The finished CV shows a phone number.** The number is written in a way that [scripts/cv_phone.py](scripts/cv_phone.py) doesn't recognize, so nothing was published. Write it as in +1 (906) 555-0100.
 - **GitHub says the scheduled workflow is or will be disabled.** Open **Actions > Publish website** and click **Enable workflow**.
 - **GoatCounter refused the API key.** Create a new one as described below, then update the `GOATCOUNTER_TOKEN` secret. Until then, the globe keeps the numbers that are online.
 

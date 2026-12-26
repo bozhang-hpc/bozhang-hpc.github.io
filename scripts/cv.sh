@@ -11,7 +11,7 @@
 set -euo pipefail
 
 # Settings (a value set from outside wins, for trying things out)
-: "${MAIN_TEX:=cv_7.tex}"       # the Overleaf document to publish
+: "${MAIN_TEX:=cv_8.tex}"       # the Overleaf document to publish
 : "${PDF_NAME:=BoZhang_CV.pdf}" # its name online, also used in static/cv/index.html and the CV links
 : "${HIDE_PHONE:=true}"         # leaves the phone number out of the PDF ("false" shows it)
 : "${SITE_URL:=https://www.bozhang-hpc.com/cv}"
@@ -122,20 +122,17 @@ build() {
     fi
   fi
 
-  # 2. Build a copy of the project with pdfLaTeX. (With this CV's fonts, XeLaTeX drops typed dashes
-  #    and curly quotes.)
+  # 2. Build a copy of the project, with pdfLaTeX and Biber
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
   cp -R "$project/." "$work"
 
   if [ "$HIDE_PHONE" = true ]; then
-    phone='^[[:space:]]*\\(mobile|phone)[[{]'
-    grep -Eq "$phone" "$work/$MAIN_TEX" ||
-      fail "$MAIN_TEX has no \\mobile or \\phone line to leave out. If the CV no longer shows a phone number, set HIDE_PHONE to false in scripts/cv.sh."
-    sed -i.bak -E "/$phone/d" "$work/$MAIN_TEX"
+    "$(dirname "$0")/cv_phone.py" remove "$work"
   fi
 
-  latex=(latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error "$MAIN_TEX")
+  # -bibtex: stop if the .bib file is missing, instead of leaving out the publications
+  latex=(latexmk -pdf -bibtex -interaction=nonstopmode -halt-on-error -file-line-error "$MAIN_TEX")
   if [ -n "$TEXLIVE_IMAGE" ]; then
     docker pull --quiet "$TEXLIVE_IMAGE" >/dev/null ||
       fail "TeX Live could not be downloaded. The next nightly run will try again."
@@ -143,8 +140,14 @@ build() {
   fi
   if ! (cd "$work" && "${latex[@]}") >"$work/build.out" 2>&1; then
     # Show where it failed but not the text around it
-    grep -E '^(! |[^ ]+:[0-9]+: )' "$work/build.out" | grep -v '==>' || tail -n 2 "$work/build.out"
-    fail "$MAIN_TEX did not build with pdfLaTeX, so the CV online was left as it is."
+    grep -E '^(! |[^ ]+:[0-9]+: )' "$work/build.out" | grep -v '==>' ||
+      sed -n -E -e 's/^ERROR - BibTeX .*, line ([0-9]+), syntax error.*/The .bib file has an error in or just above line \1./p' \
+        -e 's/^ERROR - (Cannot find .*)/\1/p' "$work/build.out" | grep . ||
+      tail -n 2 "$work/build.out"
+    fail "$MAIN_TEX did not build, so the CV online was left as it is."
+  fi
+  if [ "$HIDE_PHONE" = true ]; then
+    "$(dirname "$0")/cv_phone.py" check "$work/${MAIN_TEX%.tex}.pdf"
   fi
 
   # 3. The files to publish: the PDF, the fingerprint for step 1 and the checksum for take_online
