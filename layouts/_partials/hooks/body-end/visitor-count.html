@@ -1,0 +1,8 @@
+{{- /* Counts visits with GoatCounter, for the globe on the home page. The publishing workflow gives the
+       code from the GOATCOUNTER_CODE secret (see README.md); nothing is counted without it. */ -}}
+{{- with site.Params.goatcounter -}}
+  {{- $code := replaceRE `^https?://|\.goatcounter\.com.*$` "" (strings.TrimSpace .) -}}
+  {{- if and hugo.IsProduction (findRE `^[A-Za-z0-9-]+$` $code) -}}
+    <script async src="https://gc.zgo.at/count.js" data-goatcounter="https://{{ $code }}.goatcounter.com/count"></script>
+  {{- end -}}
+{{- end -}}

@@ -4,7 +4,7 @@ on:
   # Every push to the `master` branch goes live
   push:
     branches: ['master']
-  # Every night, publish the site again if the CV on Overleaf has changed
+  # Every night, publish the site again if the CV on Overleaf or the number of visits has changed
   schedule:
     - cron: '23 8 * * *' # 3:23 am Eastern (4:23 am in summer)
   # The "Run workflow" button on the Actions tab: publish now, with a newly built CV
@@ -60,9 +60,45 @@ jobs:
         echo "host=$HOST" >> $GITHUB_OUTPUT
         echo "Deployment target: $HOST"
 
+  # Get the numbers for the globe on the home page
+  visitors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.hand-over.outcome == 'success' }}
+      changed: ${{ steps.numbers.outputs.changed }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        sparse-checkout: scripts
+        persist-credentials: false
+
+    - name: Get the numbers from GoatCounter
+      id: numbers
+      env:
+        GOATCOUNTER_CODE: ${{ secrets.GOATCOUNTER_CODE }}
+        GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+      run: scripts/visitors.py visitors/visitors.json
+
+    # After a problem, these are the numbers that are online
+    - name: Hand over the numbers
+      id: hand-over
+      if: ${{ !cancelled() && hashFiles('visitors/visitors.json') != '' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: visitors
+        path: visitors
+        retention-days: 1
+        overwrite: true
+
   # Get the CV to publish with the site: a new PDF if the CV on Overleaf has changed, otherwise the
-  # one online. At night, an unchanged CV means that there is nothing to publish.
+  # one online. At night, if the CV and the visits are unchanged, there is nothing to publish.
   cv:
+    needs: visitors
+    if: ${{ !cancelled() }} # also when the numbers could not be read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -77,21 +113,25 @@ jobs:
         persist-credentials: false
 
     - name: Get the CV from Overleaf # the only step that can read the token
+      id: fetch
       env:
         OVERLEAF_TOKEN: ${{ secrets.OVERLEAF_TOKEN }}
         OVERLEAF_PROJECT_ID: ${{ secrets.OVERLEAF_PROJECT_ID }}
       run: scripts/cv.sh fetch "$RUNNER_TEMP/cv-project"
 
     - name: Build the PDF if the CV changed
+      id: build
       env:
-        ONLY_IF_CHANGED: ${{ github.event_name == 'schedule' }}
+        ONLY_IF_CHANGED: ${{ github.event_name == 'schedule' && needs.visitors.outputs.changed != 'true' }}
         FORCE: ${{ github.event_name == 'workflow_dispatch' }}
       run: scripts/cv.sh build "$RUNNER_TEMP/cv-project" cv
 
     # If one of the steps above failed, the site is still published, with the CV that is online.
     # This job stays marked as failed, so GitHub sends an email about it.
     - name: Keep the CV that is online
-      if: failure() && github.event_name != 'schedule'
+      if: >-
+        ${{ !cancelled() && (steps.fetch.outcome == 'failure' || steps.build.outcome == 'failure') &&
+        (github.event_name != 'schedule' || needs.visitors.outputs.changed == 'true') }}
       run: scripts/cv.sh keep cv
 
     - name: Hand over the PDF
@@ -106,13 +146,15 @@ jobs:
 
   # Build website using reusable workflow, if there is something to publish
   build:
-    needs: [config, cv]
+    needs: [config, visitors, cv]
     if: ${{ !cancelled() && needs.config.result == 'success' && needs.cv.outputs.ready == 'true' }}
     uses: ./.github/workflows/build.yml
     with:
       cv: true
-    secrets: # only this one, so that the build can't read the Overleaf token
+      visitors: ${{ needs.visitors.outputs.ready == 'true' }}
+    secrets: # only these, so that the build can't read the tokens
       HUGO_BLOX_LICENSE: ${{ secrets.HUGO_BLOX_LICENSE }}
+      GOATCOUNTER_CODE: ${{ secrets.GOATCOUNTER_CODE }}
 
   # Deploy website to GitHub Pages hosting (only if configured)
   deploy:

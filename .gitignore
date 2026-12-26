@@ -45,6 +45,9 @@ node_modules/
 pagefind/
 static/pagefind/
 
+# Numbers for the globe on the home page (the publishing workflow adds them)
+data/visitors.json
+
 # ============================================================================
 # Operating System
 # ============================================================================

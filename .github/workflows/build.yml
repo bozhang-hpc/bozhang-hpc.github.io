@@ -14,8 +14,14 @@ on:
         description: 'Add the PDF that the `cv` job in deploy.yml handed over'
         type: boolean
         default: false
+      visitors:
+        description: 'Add the numbers that the `visitors` job in deploy.yml handed over'
+        type: boolean
+        default: false
     secrets:
       HUGO_BLOX_LICENSE:
+        required: false
+      GOATCOUNTER_CODE:
         required: false
     outputs:
       artifact-id:
@@ -135,10 +141,18 @@ jobs:
       id: pages
       uses: actions/configure-pages@v6
 
+    - name: Add the numbers for the globe
+      if: inputs.visitors
+      uses: actions/download-artifact@v8
+      with:
+        name: visitors
+        path: data
+
     - name: Build with Hugo
       env:
         HUGO_ENVIRONMENT: production
         HUGO_BLOX_LICENSE: ${{ secrets.HUGO_BLOX_LICENSE }}
+        HUGO_PARAMS_GOATCOUNTER: ${{ secrets.GOATCOUNTER_CODE }}
       run: |
         echo "Hugo Cache Dir: $(hugo config | grep cachedir)"
         hugo --minify --baseURL "${{ steps.pages.outputs.base_url }}/"

@@ -1,0 +1,49 @@
+{{/* Visitors: where the site's visits come from, on a turning globe (assets/js/visitors-globe.js).
+     The numbers are in data/visitors.json, which the publishing workflow adds once there are enough
+     visits (scripts/visitors.py). Until then this section is empty, and custom.css hides it. The
+     local preview shows sample numbers instead. */}}
+{{ $numbers := hugo.Data.visitors }}
+{{ $sample := and (not $numbers) hugo.IsServer }}
+{{ if $sample }}
+  {{ $numbers = resources.Get "data/visitors-sample.json" | transform.Unmarshal }}
+{{ end }}
+{{ with $numbers }}
+  {{ $earth := resources.Get "media/visitors-earth.webp" | fingerprint }}
+  {{ $js := resources.Get "js/visitors-globe.js" | js.Build (dict "targetPath" "js/visitors-globe.js" "format" "esm" "minify" true) | fingerprint }}
+  {{ $most := float (index .countries 0 1) }}
+  {{ if not $sample }}
+    {{/* The workflow compares the next numbers with these */}}
+    {{ (resources.FromString "visitors.json" (jsonify .)).Publish }}
+  {{ end }}
+  <div class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="visitors-card overflow-hidden rounded-3xl ring-1 ring-gray-200 dark:ring-gray-700 shadow-lg bg-white dark:bg-gray-800">
+        <div class="visitors-globe" data-globe data-earth="{{ $earth.RelPermalink }}" data-places="{{ jsonify .places }}">
+          <canvas></canvas>
+          <canvas></canvas>
+          <small>Images: NASA, NOAA | Borders: UN</small>
+          <span data-tip hidden></span>
+        </div>
+        <div class="flex flex-col justify-center p-6 sm:p-8">
+          <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight mb-2">{{ $.wcBlock.content.title }}</h2>
+          <div class="visitors-body">
+            <div class="visitors-numbers">
+              <p><b>{{ lang.FormatNumber 0 .visits }}</b> page visits</p>
+              <p><b>{{ len .countries }}</b> countries and regions</p>
+            </div>
+            <ul class="visitors-top">
+              {{ range first 5 .countries }}
+                <li><span>{{ index . 0 }}</span><i style="--share: {{ div (float (index . 1)) $most }}"></i><b>{{ lang.FormatNumber 0 (index . 1) }}</b></li>
+              {{ end }}
+            </ul>
+          </div>
+          <p class="visitors-note">
+            {{ with .since }}Since {{ time.Format "January 2006" . }}, updated{{ else }}Updated{{ end }} {{ time.Format "January 2, 2006" .updated }}
+            {{ if $sample }}<mark>Sample numbers</mark>{{ end }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="{{ $js.RelPermalink }}"></script>
+{{ end }}

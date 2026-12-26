@@ -124,4 +124,10 @@ sections:
     design:
       layout: side-by-side
       height: md
+
+  # Where the site's visits come from, next to Contact. Appears once there are 100 page visits (see README.md)
+  - block: visitors
+    id: visitors
+    content:
+      title: Visitors
 ---
