@@ -45,10 +45,10 @@ tags: []
 # Display this page in the Featured widget?
 featured: false
 
-# Custom links (uncomment lines below)
-# links:
-# - name: Custom Link
-#   url: http://example.org
+links:
+  # Free full text on OSTI.gov, the U.S. Department of Energy's public archive
+  - type: pdf
+    url: https://www.osti.gov/servlets/purl/2002181
 
 # url_pdf: ''
 # url_code: 'https://github.com/wowchemy/wowchemy-hugo-themes'

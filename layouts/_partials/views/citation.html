@@ -10,6 +10,9 @@
 
   An arXiv badge linking to the paper is added automatically when
   `hugoblox.ids.arxiv` is set.
+
+  In the author lists, Bo Zhang's name is bold, and names aren't links: the kit links them to author
+  pages, which this site doesn't have, so a click would only reload the page.
 */}}
 {{ $item := .item }}
 {{ $year_value := $item.Params.event_start | default $item.Date }}
@@ -18,6 +21,10 @@
 {{ $pub := partial "functions/resolve_publication.html" $item }}
 {{ $top_award := "" }}
 {{ with $item.Params.awards }}{{ $top_award = index . 0 }}{{ end }}
+
+{{ $me := (partial "functions/get_author_profile" "bozhang").title }}
+{{ $authors := partial "page_metadata_authors" $item | replaceRE `<a href="">([^<]*)</a>` "$1" }}
+{{ $authors = replaceRE (printf `>\s*(%s)\s*<` $me) `><strong>$1</strong><` $authors | safeHTML }}
 
 {{ $venue_abbr := $item.Params.venue_abbr | default $pub.short_name }}
 {{ $badges := slice }}
@@ -37,7 +44,7 @@
   {{ if eq (site.Params.hugoblox.content.citations.style | default "apa") "apa" }}
 
   <span class="article-metadata li-cite-author">
-    {{ partial "page_metadata_authors" $item }}
+    {{ $authors }}
   </span>
   ({{- $year -}}).
   <a href="{{ $item.RelPermalink }}" class="underline">{{ $item.Title }}</a>.
@@ -56,7 +63,7 @@
   {{ else }}
 
   <span class="article-metadata li-cite-author">
-    {{ partial "page_metadata_authors" $item }}.
+    {{ $authors }}.
   </span>
   <a href="{{ $item.RelPermalink }}">{{ $item.Title }}</a>.
   {{ with $pub.display_short }}{{- . | markdownify -}},{{ end }}

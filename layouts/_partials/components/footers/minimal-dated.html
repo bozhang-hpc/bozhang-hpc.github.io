@@ -1,0 +1,4 @@
+{{/* The kit's minimal footer, where {updated} in the copyright notice (config/_default/params.yaml) becomes
+     the month in which the site was last built, such as 2026/12 */}}
+{{- $updated := (now | time.In "America/Detroit").Format "2006/01" -}}
+{{- partial "components/footers/minimal.html" . | replaceRE `\{updated\}` $updated | safeHTML -}}

@@ -7,6 +7,8 @@ type: landing
 cascade:
   params:
     reading_time: false
+    # No author box: it would repeat the whole bio from the home page
+    profile: false
     # No "Backlinks" box, which would list the other project pages that link to this one
     backlinks: false
 

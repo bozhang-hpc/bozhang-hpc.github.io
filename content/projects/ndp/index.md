@@ -1,7 +1,7 @@
 ---
 weight: 30
 title: "National Data Platform (NDP)"
-summary: "A federated and extensible data ecosystem to promote collaboration, innovation, and equitable use of data on top of existing cyberinfrastructure capabilities."
+summary: "A federated, extensible data ecosystem built on existing national cyberinfrastructure."
 tags:
   - Collaboration
 date: '2024-04-16T00:00:00Z'
@@ -13,12 +13,12 @@ links:
     label: Website
     icon: globe-alt
     url: https://nationaldataplatform.org/
-  # The trophy icon turns a link into a gold award badge
+  # The trophy icon (assets/media/icons/custom/trophy.svg) turns a link into a gold award badge
   - label: HPCwire
-    icon: hero/trophy
+    icon: custom/trophy
     url: https://www.hpcwire.com/2024-readers-editors-choice-best-use-of-high-performance-data-analytics-ai/
   - label: BigDATAwire
-    icon: hero/trophy
+    icon: custom/trophy
     url: https://www.hpcwire.com/bigdatawire/2024-readers-editors-choice-awards/
 ---
 

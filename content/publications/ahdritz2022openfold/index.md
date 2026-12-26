@@ -49,6 +49,9 @@ publication_types: ['article-journal']
 # Publication venue (structured).
 publication:
   name: "Nature Methods"
+  volume: 21
+  issue: 8
+  pages: "1514–1524"
 
 # Venue box and badges in publication lists (see layouts/_partials/views/citation.html)
 venue_abbr: "Nat. Methods"

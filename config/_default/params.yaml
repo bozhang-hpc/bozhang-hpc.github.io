@@ -103,7 +103,9 @@ hugoblox:
   # ────────────────────────────────────────────────────────────────────────────
   footer:
     # Footer style variant
-    style: minimal # minimal | columns | centered
+    # `minimal-dated` is the kit's `minimal` with an automatic {updated} date in the copyright notice below
+    # (layouts/_partials/components/footers/minimal-dated.html)
+    style: minimal-dated # minimal | columns | centered
     language_switcher: false
     # Custom footer text (HTML supported)
     text: ""
@@ -113,8 +115,9 @@ hugoblox:
   # Legal notices and licensing
   # ────────────────────────────────────────────────────────────────────────────
   copyright:
-    # Copyright notice - supports {year}, {name}, {license} placeholders
-    notice: "© 2026/12 Last Updated by Bo Zhang. This work is licensed under {license}"
+    # Copyright notice - supports {year}, {name}, {license} placeholders, and {updated}: year/month of the
+    # last build, so nobody has to type it
+    notice: "© {updated} Last Updated by Bo Zhang. This work is licensed under {license}"
     license:
       type: cc # cc | custom
       allow_derivatives: false

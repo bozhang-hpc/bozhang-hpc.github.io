@@ -8,6 +8,11 @@ date: '2023-07-20T00:00:00Z'
 # Shown as "Last updated on ..." below the description
 lastmod: '2026-12-25T00:00:00Z'
 
+# featured.png is the architecture diagram from https://dataspaces.sci.utah.edu/ (dspaces_stack.png)
+# on a white 3:2 canvas. Placement 2 only loads a larger, sharper copy of it.
+image:
+  placement: 2
+
 links:
   - type: site
     label: Website
@@ -19,7 +24,7 @@ links:
   - type: code
     label: Code
     icon: brands/github
-    url: https://github.com/rdi2dspaces/dspaces
+    url: https://github.com/sci-ndp/dspaces
 ---
 
 DataSpaces is an open-source framework that lets the applications in a scientific workflow share data through memory instead of files. For example, a simulation can hand its output straight to an analysis code while both are still running.

@@ -45,11 +45,11 @@ sections:
             - name: Casper/Cheyenne@NCAR
               url: https://ncar-hpc-docs.readthedocs.io/en/latest/
             - name: Amarel/Caliburn@Rutgers
-              url: https://oarc.rutgers.edu/resources/
+              url: https://it.rutgers.edu/research-computing/
             - name: Notchpeak/Kingspeak@Utah
               url: https://www.chpc.utah.edu/resources/HPC_Clusters.php
             - name: Superior/Portage@MichiganTech
-              url: https://hpc.mtu.edu/boilerplate/
+              url: https://www.mtu.edu/it/hpc/
             - name: DeepBlizzard@MichiganTech
               url: https://www.nsf.gov/awardsearch/show-award/?AWD_ID=2215734
               note: Steward

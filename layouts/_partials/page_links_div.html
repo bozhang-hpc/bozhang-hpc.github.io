@@ -1,7 +1,7 @@
 {{/* Site copy of the kit's partial: the row of link buttons under a page's title, hidden if there is
      nothing to show. Local addition (bozhang): on course pages the row starts with the kind of course
      (`course_type` in the front matter, e.g. "Dual-listed course"), which looks like the buttons but
-     isn't a link. */}}
+     isn't a link. Papers also get their search text here, see below. */}}
 
 {{ $built := partial "functions/build_links" (dict "page" . "is_list" 0) }}
 {{ if or .Params.course_type (gt (len $built) 0) }}
@@ -9,4 +9,18 @@
   {{ with .Params.course_type }}<span class="course-type">{{ . }}</span>{{ end }}
   {{ partial "page_links" (dict "page" . "is_list" 0) }}
 </div>
+{{ end }}
+
+{{/* Local addition (bozhang): the site search reads only what is marked `data-pagefind-body`. The kit
+     marks a page's title and body, but shows a paper's authors, venue and abstract outside of both, so
+     hand them to the search here. Hidden, since the page already shows them. */}}
+{{ if eq .Type "publications" }}
+  {{ $pub := partial "functions/resolve_publication.html" . }}
+  {{ $authors := slice }}
+  {{ range .Params.authors }}{{ $authors = $authors | append (partial "functions/get_author_profile" .).title }}{{ end }}
+  <div data-pagefind-body hidden>
+    <p>{{ delimit $authors ", " }}.</p>
+    <p>{{ $pub.name }}{{ with .Params.venue_abbr }} ({{ . }}){{ end }}.{{ range .Params.awards }} {{ .name }}.{{ end }}</p>
+    {{ with .Params.abstract }}<div>{{ . | markdownify }}</div>{{ end }}
+  </div>
 {{ end }}
