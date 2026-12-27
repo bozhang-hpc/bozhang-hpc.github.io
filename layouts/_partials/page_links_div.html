@@ -20,7 +20,7 @@
   {{ range .Params.authors }}{{ $authors = $authors | append (partial "functions/get_author_profile" .).title }}{{ end }}
   <div data-pagefind-body hidden>
     <p>{{ delimit $authors ", " }}.</p>
-    <p>{{ $pub.name }}{{ with .Params.venue_abbr }} ({{ . }}){{ end }}.{{ range .Params.awards }} {{ .name }}.{{ end }}</p>
+    <p>{{ $pub.name }}{{ with .Params.venue_abbr }}{{ if not (in $pub.name .) }} ({{ . }}){{ end }}{{ end }}.{{ range .Params.awards }} {{ .name }}.{{ end }}</p>
     {{ with .Params.abstract }}<div>{{ . | markdownify }}</div>{{ end }}
   </div>
 {{ end }}

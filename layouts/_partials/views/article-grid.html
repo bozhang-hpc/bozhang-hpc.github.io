@@ -2,8 +2,8 @@
      - For authors without a file in data/authors/ the card prints the URL form of the name
        ("jianuo-shen"), so put the name from the paper's front matter back ("Jianuo Shen").
      - Bo Zhang's name is bold, as in the publication lists.
-     - Papers show their venue (`venue_abbr`) instead of the reading time and the dot before it. The time
-       counts only the page's body, so it is "1 min read" for every paper. */}}
+     - Papers show their venue (`venue_abbr`), on a line of its own, instead of the reading time and the
+       dot before it. The time counts only the page's body, so it is "1 min read" for every paper. */}}
 {{- $card := partial "views/card.html" . -}}
 {{- with .item.Params.authors -}}
   {{- $name := index . 0 -}}
@@ -12,6 +12,6 @@
 {{- $me := (partial "functions/get_author_profile" "bozhang").title -}}
 {{- $card = replace $card (printf ">%s</span>" $me) (printf "><strong>%s</strong></span>" $me) -}}
 {{- with .item.Params.venue_abbr -}}
-  {{- $card = replaceRE `(?:<span class="[^"]*">•</span>\s*)?<span class="[^"]*">\s*\d+ min read\s*</span>` (printf `<span class="card-venue">%s</span>` (htmlEscape .)) $card -}}
+  {{- $card = replaceRE `(?:<span class="[^"]*">•</span>\s*)?<span class="[^"]*">\s*\d+ min read\s*</span>` (printf `<span class="card-venue-row"><span class="card-venue">%s</span></span>` (htmlEscape .)) $card -}}
 {{- end -}}
 {{- $card | safeHTML -}}

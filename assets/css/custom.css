@@ -414,7 +414,7 @@ a.hero-skill:hover, .dark a.hero-skill:hover { background: #ffcd00; border-color
   margin-bottom: 1.25rem;
 }
 .pub-tags {
-  flex: 0 0 7rem;
+  flex: 0 0 7.25rem; /* wide enough for "AgenticAI4HPC" */
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -472,7 +472,9 @@ a.pub-badge:hover { color: #fff; filter: brightness(1.12); }
 /* Links to the previous and next page: in dark mode, the kit's arrows are almost as dark as the page */
 .dark .group.flex.no-underline > .text-neutral-700 { color: var(--color-neutral-400); }
 
-/* Venue on a featured card (layouts/_partials/views/article-grid.html): the same gold box */
+/* Venue on a featured card (layouts/_partials/views/article-grid.html): the same gold box, on a line
+   of its own so that the cards line up however long the venue's name is */
+.card-venue-row { flex-basis: 100%; }
 .card-venue {
   padding: 0.1rem 0.45rem;
   border-radius: 4px;
@@ -481,7 +483,9 @@ a.pub-badge:hover { color: #fff; filter: brightness(1.12); }
   font-weight: 700;
   white-space: nowrap;
 }
-:has(> .card-venue) { column-gap: 0.5rem; } /* so that author, date and venue fit on one line */
+@media (max-width: 639.98px) {
+  :has(> .card-venue-row) > .opacity-40 { display: none; } /* the dot before the date, which phones don't show */
+}
 /* Paper pages: Bo Zhang's name in bold, as in the lists, and space between an abstract's paragraphs */
 main .group.inline-flex > img[alt="Bo Zhang"] + div { font-weight: 700; }
 /* A comma right after each author. The kit leaves it out before an author with a photo, puts a space
