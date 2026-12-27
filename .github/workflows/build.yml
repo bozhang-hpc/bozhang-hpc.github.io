@@ -18,10 +18,6 @@ on:
         description: 'Add the numbers that the `visitors` job in deploy.yml handed over'
         type: boolean
         default: false
-      conferences:
-        description: 'Use the dates that the `conferences` job in deploy.yml handed over'
-        type: boolean
-        default: false
     secrets:
       HUGO_BLOX_LICENSE:
         required: false
@@ -152,14 +148,6 @@ jobs:
         name: visitors
         path: data
 
-    # In place of data/conferences.json from the repository
-    - name: Use the latest dates of the conferences
-      if: inputs.conferences
-      uses: actions/download-artifact@v8
-      with:
-        name: conferences
-        path: data
-
     - name: Build with Hugo
       env:
         HUGO_ENVIRONMENT: production
@@ -184,6 +172,16 @@ jobs:
       with:
         name: cv
         path: public/cv
+
+    # The table on the Conferences page is drawn in the browser, from a list that conferences.yml keeps on
+    # a branch of its own. The build doesn't know it, and without it the site is published all the same,
+    # with the list in static/conferences/
+    - name: Add the latest list of conferences
+      continue-on-error: true
+      run: |
+        git show origin/conferences-list:list.json > "$RUNNER_TEMP/list.json"
+        jq --exit-status '.conferences | length > 0' "$RUNNER_TEMP/list.json"
+        cp "$RUNNER_TEMP/list.json" public/conferences/list.json
 
     - name: Upload artifact
       id: upload

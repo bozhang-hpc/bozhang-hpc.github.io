@@ -1,93 +1,17 @@
-{{/* Conferences page: a table per year, with the open paper deadlines first and past years folded.
-     The dates are in data/conferences.json, which scripts/conferences.py updates every night, and the
-     entries by hand are in content/conferences.md. */}}
+{{/* Conferences page: only its frame, which is always the same. The browser draws the list into it, with
+     static/conferences/table.js. Hugo copies the files in that folder without reading them, so nothing
+     that is wrong with the list can stop the website from being built. */}}
 {{ $content := .wcBlock.content }}
-{{ $data := hugo.Data.conferences }}
-{{/* The nightly update compares its list with this one */}}
-{{ (resources.FromString "conferences.json" (jsonify $data)).Publish }}
-{{ $js := resources.Get "js/conferences.js" | js.Build (dict "targetPath" "js/conferences.js" "format" "esm" "minify" true) | fingerprint }}
-{{/* Deadlines are "anywhere on Earth", where a day ends 12 hours after UTC */}}
-{{ $today := (now.UTC.Add (time.ParseDuration "-12h")).Format "2006-01-02" }}
-
-{{/* An entry by hand counts if it has a deadline, or if the data has nothing yet */}}
-{{ $entries := dict }}
-{{ range $data.conferences }}{{ $entries = merge $entries (dict (printf "%s %d" .name (int .year)) .) }}{{ end }}
-{{ range $content.extra }}
-  {{ $key := printf "%s %d" .name (int .year) }}
-  {{ $known := index $entries $key | default dict }}
-  {{ if or .rounds (not $known) }}{{ $entries = merge $entries (dict $key (merge $known .)) }}{{ end }}
-{{ end }}
-
-{{ $rows := slice }}
-{{ range $entries }}
-  {{ $next := false }}{{ $last := false }}
-  {{ range .rounds }}{{ $last = . }}{{ if and (not $next) (ge .paper $today) }}{{ $next = . }}{{ end }}{{ end }}
-  {{ $order := printf "2 %s" .start }}
-  {{ if lt .end $today }}{{ $order = printf "3 %s" .start }}
-  {{ else if $next }}{{ $order = printf "0 %s" $next.paper }}
-  {{ else if not .rounds }}{{ $order = printf "1 %s" .start }}{{ end }}
-  {{ $rows = $rows | append (merge . (dict "next" $next "last" $last "order" $order "year" (int .year))) }}
-{{ end }}
-
+<link rel="stylesheet" href="{{ "conferences/table.css" | relURL }}">
 <div class="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
   <h2 class="mb-10 text-3xl font-bold text-gray-900 dark:text-white text-center">{{ $content.title }}</h2>
   <p class="conf-note">{{ $content.note | $.wcPage.RenderString }}</p>
-  {{ range (sort (uniq (apply $rows "index" "." "year")) "value" "desc") }}
-    {{ $year := . }}
-    {{ $of := where $rows "year" $year }}
-    {{ if where $of "end" "ge" $today }}
-      <h3 class="conf-year">{{ $year }}</h3>
-      {{ template "conference-table" (dict "rows" (sort $of "order") "today" $today) }}
-      {{/* Who is missing, once most are there */}}
-      {{ $missing := complement (apply $of "index" "." "name") (uniq (apply $rows "index" "." "name")) }}
-      {{ if and $missing (gt (len $of) (len $missing)) }}
-        <p class="conf-missing">Not announced yet: {{ delimit (sort $missing "value") ", " }}</p>
-      {{ end }}
-    {{ else }}
-      <details class="conf-past">
-        <summary>{{ $year }}</summary>
-        {{ template "conference-table" (dict "rows" (sort $of "start") "today" $today) }}
-      </details>
-    {{ end }}
-  {{ end }}
+  <div id="conference-list">
+    <p class="conf-note conf-wait">The list is loading. It needs JavaScript.</p>
+  </div>
   <p class="conf-note">
     Checked every night, from <a href="https://github.com/ccfddl/ccf-deadlines" target="_blank" rel="noopener">ccf-deadlines</a> (MIT license) and the conferences’ websites.
-    Last change: {{ time.Format "January 2, 2006" $data.updated }}.
+    <span id="conference-list-date"></span>
   </p>
 </div>
-<script type="module" src="{{ $js.RelPermalink }}"></script>
-
-{{ define "conference-table" }}
-{{ $today := .today }}
-<table class="conf">
-  <thead>
-    <tr><th>Conference</th><th>Paper deadline</th><th>Dates</th><th>Location</th></tr>
-  </thead>
-  <tbody>
-    {{ range .rows }}
-    {{ $start := time.AsTime .start }}{{ $end := time.AsTime .end }}
-    <tr{{ if .next }} class="conf-open"{{ end }}>
-      <td>
-        <span class="conf-name">
-          <a class="pub-venue" href="{{ .url }}" title="{{ .full }}" target="_blank" rel="noopener">{{ .name }}</a>
-          {{ with .ccf }}{{ partial "components/pub_badge.html" (printf "CCF-%s" .) }}{{ end }}
-        </span>
-      </td>
-      <td>
-        {{ with .next }}
-          <b>{{ time.Format "Jan 2, 2006" .paper }}</b> <span class="conf-left" data-deadline="{{ .paper }}" hidden></span>
-          {{ with .was }}<small>Extended from {{ time.Format "Jan 2" . }}</small>{{ end }}
-          {{ if and .abstract (or (ge .abstract $today) (not .was)) }}
-            <small>Abstract: {{ time.Format "Jan 2" .abstract }}{{ if lt .abstract $today }} (closed){{ end }}</small>
-          {{ end }}
-        {{ else }}
-          <span class="conf-closed">{{ with .last }}{{ time.Format "Jan 2, 2006" .paper }}{{ else }}{{ cond (lt .end $today) "–" "To be announced" }}{{ end }}</span>
-        {{ end }}
-      </td>
-      <td>{{ $start.Format "Jan 2" }}{{ if ne .start .end }}–{{ $end.Format (cond (eq $start.Month $end.Month) "2" "Jan 2") }}{{ end }}</td>
-      <td>{{ .place }}</td>
-    </tr>
-    {{ end }}
-  </tbody>
-</table>
-{{ end }}
+<script type="module" src="{{ "conferences/table.js" | relURL }}"></script>

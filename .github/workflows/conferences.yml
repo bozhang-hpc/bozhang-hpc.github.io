@@ -1,0 +1,99 @@
+name: Update conferences
+
+# Keeps the list on the Conferences page up to date. This is apart from "Publish website" on purpose:
+# whatever fails here, the website is published as usual, and the page keeps the list that it has.
+on:
+  # Every night, half an hour before the website
+  schedule:
+    - cron: '53 7 * * *' # 2:53 am Eastern (3:53 am in summer)
+  # After a change to what is on the list
+  push:
+    branches: ['master']
+    paths: ['conferences/**', '.github/workflows/conferences.yml']
+  # The "Run workflow" button on the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 'conferences'
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.list.outputs.changed }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        sparse-checkout: |
+          conferences
+          static/conferences
+        persist-credentials: false
+
+    - name: Get the dates from ccf-deadlines and the conferences' websites
+      id: list
+      run: conferences/update.py list.json
+
+    # Also after a problem with one conference, whose dates then are the ones from before
+    - name: Hand over the new list
+      if: ${{ !cancelled() && steps.list.outputs.changed == 'true' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: conferences
+        path: list.json
+        retention-days: 1
+        overwrite: true
+
+  # The only job that may write to the repository. It doesn't run anything that reads other websites
+  save:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+    - name: Get the new list
+      uses: actions/download-artifact@v8
+      with:
+        name: conferences
+
+    - name: Save it on the branch conferences-list
+      env:
+        REPOSITORY: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+      run: |
+        git init --quiet --initial-branch=conferences-list branch
+        cd branch
+        # The first time, there is no such branch yet
+        if git ls-remote --exit-code "$REPOSITORY" refs/heads/conferences-list; then
+          git pull --quiet --depth=1 "$REPOSITORY" conferences-list
+        fi
+        cp ../list.json .
+        git add list.json
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git diff --cached --quiet || git commit --quiet --message='Update the list of conferences'
+        git push --quiet "$REPOSITORY" conferences-list
+
+    # build.yml takes the list from there
+    - name: Start "Publish website"
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh api "repos/$GITHUB_REPOSITORY/dispatches" --raw-field event_type=conferences
+
+  # As in deploy.yml: enabled again each night, so that GitHub doesn't turn off the schedule after 60
+  # days without activity
+  stay-scheduled:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+    - run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/conferences.yml/enable"
+      env:
+        GH_TOKEN: ${{ github.token }}

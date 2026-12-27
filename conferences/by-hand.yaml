@@ -1,0 +1,37 @@
+# Conferences that the nightly update doesn't find yet, and corrections. Only update.py reads this file.
+# If there is a mistake in it, GitHub sends an email and the list keeps what it had.
+#
+# Without `rounds`, an entry is only used until the update finds the conference. With `rounds`, which are
+# its deadlines, it stays and replaces what the update found. A correction only needs what is wrong:
+#
+#   - name: SC
+#     year: 2027
+#     rounds:
+#       - { paper: 2027-04-08, abstract: 2027-04-01, was: 2027-04-01 } # was: before an extension
+
+- name: Euro-Par
+  full: International European Conference on Parallel and Distributed Computing
+  ccf: B
+  year: 2027
+  url: https://2027.euro-par.org/
+  start: 2027-08-23
+  end: 2027-08-27
+  place: Groningen, Netherlands
+
+- name: ICPP
+  full: International Conference on Parallel Processing
+  ccf: B
+  year: 2027
+  url: https://icpp2027.github.io/
+  start: 2027-09-13
+  end: 2027-09-17
+  place: Sapporo, Japan
+
+- name: Cluster
+  full: IEEE International Conference on Cluster Computing
+  ccf: B
+  year: 2027
+  url: https://clustercomp.org/2027/
+  start: 2027-09-21
+  end: 2027-09-24
+  place: Rennes, France

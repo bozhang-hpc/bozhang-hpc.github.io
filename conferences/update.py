@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Get the dates for the Conferences page (content/conferences.md).
+"""Update the list that the website's Conferences page shows.
 
-.github/workflows/deploy.yml runs this every night and whenever the site is published; README.md
-explains how to add or drop a conference.
+.github/workflows/conferences.yml runs this every night, apart from the website's own publishing.
+README.md explains how to add or drop a conference.
 
-    scripts/conferences.py <output.json>
+    conferences/update.py <list.json>
 
 Most dates come from the open data set ccf-deadlines. Conferences that it lacks are read from their
-own websites. Around a deadline, the conference's website is also checked for an extension, because
-those can take months to reach the data set.
+own websites, and what neither has is in by-hand.yaml. Around a deadline, the conference's website is
+also checked for an extension, because those can take months to reach the data set.
 
-What can't be read or makes no sense stays as it is online. So after a problem a date may be old or
-missing, but it is never a guess. data/conferences.json in this repository is the list to start from,
-and the one that the local preview shows.
+What can't be read or makes no sense stays as it was in the last list, which is on the branch
+conferences-list. So after a problem a date may be old or missing, but it is never a guess. The list
+to start from, and the one that the local preview shows, is static/conferences/list.json.
 """
 import collections
 import concurrent.futures
@@ -94,9 +94,13 @@ LONGEST_EXTENSION = 35  # days; a date after that is something else
 
 # (A value set from outside wins, for trying things out)
 FILES = os.environ.get("CCF_DEADLINES", "https://raw.githubusercontent.com/ccfddl/ccf-deadlines/main/conference")
-ONLINE = os.environ.get("CONFERENCES_ONLINE", "https://www.bozhang-hpc.com/conferences.json")
-START = pathlib.Path(__file__).resolve().parent.parent / "data" / "conferences.json"
+BRANCH = "https://raw.githubusercontent.com/bozhang-hpc/bozhang-hpc.github.io/conferences-list"
+LAST = os.environ.get("LAST_LIST", f"{BRANCH}/list.json")
 PAUSE = float(os.environ.get("PAUSE_SECONDS", 10))  # between two pages of a website; some ask for this
+
+HERE = pathlib.Path(__file__).resolve().parent
+BY_HAND = HERE / "by-hand.yaml"
+START = HERE.parent / "static" / "conferences" / "list.json"
 
 # --- Reading web pages ----------------------------------------------------------------------------
 
@@ -106,10 +110,18 @@ FAILED = (OSError, ValueError, http.client.HTTPException)  # what `get` can rais
 def get(address, attempts=3):
     """Read an address: where it leads to, and the text there."""
     request = urllib.request.Request(address, headers={"User-Agent": "Mozilla/5.0 (compatible; conference-dates)"})
+    limit = 60 if attempts > 1 else 30  # seconds
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(request, timeout=60 if attempts > 1 else 30) as answer:
-                return answer.geturl(), answer.read(5_000_000).decode("utf-8", "replace")
+            with urllib.request.urlopen(request, timeout=limit) as answer:
+                until, page = time.monotonic() + limit, bytearray()
+                while part := answer.read1(100_000):
+                    page += part
+                    if time.monotonic() > until or len(page) > 5_000_000:
+                        raise TimeoutError("the answer takes too long or is too long")
+                if answer.length:  # the connection ended before the page did
+                    raise http.client.IncompleteRead(page, answer.length)
+                return answer.geturl(), page.decode("utf-8", "replace")
         except FAILED as error:
             if attempt == attempts or getattr(error, "code", 500) < 500:  # trying again wouldn't help
                 raise
@@ -197,7 +209,7 @@ def span(text, year):
         return None
 
 
-# --- The two sources ------------------------------------------------------------------------------
+# --- The sources ----------------------------------------------------------------------------------
 
 
 def place(text):
@@ -226,6 +238,8 @@ def edition(name, full, ccf, year, link, days, where, rounds):
     """One conference in one year. Refuses what can't be right."""
     if not days or days[0].year != year or not 0 <= (days[1] - days[0]).days < 12:
         raise ValueError("its dates are unclear")
+    if abs(year - datetime.date.today().year) > 5:
+        raise ValueError("its year is unclear")
     if not re.fullmatch(r"https?://[\w.~/?=&%#+-]+", link):
         raise ValueError("its address is unclear")
     kept = []
@@ -247,6 +261,31 @@ def edition(name, full, ccf, year, link, days, where, rounds):
     }
 
 
+def checked(entry):
+    """An entry of a list or of by-hand.yaml in its proper form. Refuses one with a mistake."""
+    if missing := [key for key in ("name", "full", "year", "url", "start", "end", "place") if not entry.get(key)]:
+        raise ValueError(f"it has no `{'`, `'.join(missing)}`")
+    if entry.get("ccf") not in ("A", "B", "C", None):
+        raise ValueError("`ccf` can only be A, B or C")
+    day = lambda value: datetime.date.fromisoformat(str(value)) if value else None
+    rounds = [{key: str(value) for key, value in r.items() if value} for r in entry.get("rounds") or []]
+    if not all("paper" in r for r in rounds):
+        raise ValueError("one of its `rounds` has no `paper`")
+    c = edition(
+        str(entry["name"]), str(entry["full"]), entry.get("ccf"), int(entry["year"]), str(entry["url"]),
+        [day(entry["start"]), day(entry["end"])], entry["place"],
+        [(day(r.get("abstract")), day(r["paper"])) for r in rounds],
+    )  # fmt: skip
+    for kept, r in zip(c["rounds"], rounds):
+        if "was" in r and day(r["was"]) < day(r["paper"]):
+            kept["was"] = r["was"]
+    if c["rounds"] != rounds:
+        raise ValueError("its deadlines don't fit together or to its dates")
+    if entry.get("by_hand"):
+        c["by_hand"] = True
+    return c
+
+
 def parse_yaml(text):
     """Python can't read YAML by itself. Ruby can, and both macOS and GitHub's machines have it."""
     program = """
@@ -254,7 +293,11 @@ def parse_yaml(text):
         print JSON.generate(YAML.safe_load(STDIN.read, permitted_classes: [Date, Time]))
     """
     command = ["ruby", "-E", "UTF-8", "-e", program]
-    return json.loads(subprocess.run(command, input=text, capture_output=True, encoding="utf-8", check=True).stdout)
+    ruby = subprocess.run(command, input=text, capture_output=True, encoding="utf-8")
+    if ruby.returncode:
+        reason = re.search(r"\(<unknown>\): (.+?) \(Psych", ruby.stderr)
+        raise ValueError(reason[1] if reason else ruby.stderr.strip()[:300])
+    return json.loads(ruby.stdout)
 
 
 def day_on_earth(moment, zone):
@@ -333,6 +376,21 @@ def read_website(name, log):
     if not found:
         log(f"{name}: its website has no dates for {this_year} or {this_year + 1} that this script understands")
     return found
+
+
+def read_by_hand(known, log):
+    """The entries in by-hand.yaml, by name and year. If it can't be read, the ones it had before."""
+    if not BY_HAND.exists():
+        return {}
+    try:
+        entries = parse_yaml(BY_HAND.read_text("utf-8")) or []
+        for entry in entries:
+            if not isinstance(entry, dict) or not {"name", "year"} <= entry.keys():
+                raise ValueError(f"an entry has no `name` or no `year`: {entry}")
+        return {(str(entry["name"]), int(entry["year"])): entry for entry in entries}
+    except Exception as error:
+        log(f"conferences/by-hand.yaml can't be read, so its entries stay as they were: {error}", serious=True)
+        return {key: c for key, c in known.items() if c.get("by_hand")}
 
 
 # --- Extensions -----------------------------------------------------------------------------------
@@ -449,9 +507,14 @@ def update(known, today, log):
     """Tonight's list, from the sources and from the editions known so far."""
 
     def read(name):
-        mine = {year: c for (other, year), c in known.items() if other == name}
+        # Without what was entered by hand, because that is added again below
+        mine = {year: c for (other, year), c in known.items() if other == name and not c.get("by_hand")}
         try:
-            found = read_data_set(name, log) if name in DATA_SET else {**mine, **read_website(name, log)}
+            if name in DATA_SET:  # what is over stays on the list, even if the data set drops it
+                over = {year: c for year, c in mine.items() if c["end"] < today.isoformat()}
+                found = {**over, **read_data_set(name, log)}
+            else:
+                found = {**mine, **read_website(name, log)}
             for year, c in found.items():
                 if c and name in DATA_SET:
                     check_extensions(c, today, log)
@@ -466,15 +529,30 @@ def update(known, today, log):
             return list(mine.values())
 
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
-        found = [c for part in pool.map(read, [*DATA_SET, *WEBSITES]) for c in part]
-    oldest = max(c["year"] for c in found) - PAST_YEARS
-    return sorted((c for c in found if c["year"] >= oldest), key=lambda c: (-c["year"], c["start"], c["name"]))
+        found = {(c["name"], c["year"]): c for part in pool.map(read, [*DATA_SET, *WEBSITES]) for c in part}
+
+    for key, entry in read_by_hand(known, log).items():
+        others = {}
+        if entry.get("rounds"):  # a correction doesn't have to repeat what is right
+            others = found.get(key) or known.get(key, {})
+        elif key in found:
+            continue  # it isn't needed any more
+        try:
+            found[key] = checked({**others, **entry, "by_hand": True})
+        except Exception as error:
+            log(f"{key[0]} {key[1]} in conferences/by-hand.yaml has a mistake: {error}", serious=True)
+            if known.get(key, {}).get("by_hand"):
+                found[key] = known[key]
+
+    newest = min(max(year for _, year in found), today.year + 1)
+    kept = [c for c in found.values() if c["year"] >= newest - PAST_YEARS]
+    return sorted(kept, key=lambda c: (-c["year"], c["start"], c["name"]))
 
 
-def online():
-    """The list that the website shows now, or None if it has none yet."""
+def last_list():
+    """The list from the last update, or None if there is none yet."""
     try:
-        return json.loads(get(ONLINE)[1])
+        return json.loads(get(LAST)[1])
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
@@ -498,36 +576,40 @@ def main(output):
     today = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=12)).date()
     start = json.loads(START.read_text("utf-8"))
     try:
-        now = online()
-    except FAILED as error:  # it has editions that no source has any more, so don't go on without it
-        sys.exit(f"::error::The list on the website can't be read, so it isn't updated ({error!r}).")
-    known = {(c["name"], c["year"]): c for part in (start, now or start) for c in part["conferences"]}
+        last = last_list()
+        entries = start["conferences"] + (last["conferences"] if last else [])
+    except (*FAILED, KeyError, TypeError) as error:  # it may know what no source has any more
+        sys.exit(f"::error::The last list can't be read, so there is no new one: {LAST} ({error!r})")
+    known = {}
+    for c in entries:
+        try:
+            c = checked(c)
+            known[c["name"], c["year"]] = c
+        except Exception as error:
+            log(f"An entry of the last list is left out: {error}: {c}")
     new = {"updated": today.isoformat(), "conferences": update(known, today, log)}
 
-    old = {(c["name"], c["year"]): c for c in now["conferences"]} if now else {}
-    for c in new["conferences"]:
-        before = old.pop((c["name"], c["year"]), None)
-        if c != before:
-            print(f"{c['name']} {c['year']}: {describe(before) if before else 'new'} => {describe(c)}")
-    # When a deadline passes, the conference moves down the list, so the page has to be built again
-    deadlines = [value for c in new["conferences"] for r in c["rounds"] for value in r.values()]
-    passed = now and any(now["updated"] <= value < new["updated"] for value in deadlines)
-    if now and now["conferences"] == new["conferences"] and not passed:
+    if last and last["conferences"] == new["conferences"]:
         print("Nothing has changed since the last update.")
-        new = now
-    elif "GITHUB_OUTPUT" in os.environ:
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
-            file.write("changed=true\n")
+        new = last
+    else:
+        for c in new["conferences"]:
+            before = known.get((c["name"], c["year"]))
+            if c != before:
+                print(f"{c['name']} {c['year']}: {describe(before) if before else 'new'} => {describe(c)}")
 
     output.parent.mkdir(parents=True, exist_ok=True)
     rows = ",\n".join(json.dumps(c, ensure_ascii=False) for c in new["conferences"])  # one per line, to compare
     output.write_text(f'{{"updated": "{new["updated"]}", "conferences": [\n{rows}\n]}}\n', encoding="utf-8")
     print(f"{len(new['conferences'])} entries, last changed on {new['updated']}.")
+    if new is not last and "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
+            file.write("changed=true\n")
     if errors:
         sys.exit(1)  # so that GitHub sends an email
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("Usage: scripts/conferences.py <output.json>")
+        sys.exit("Usage: conferences/update.py <list.json>")
     main(pathlib.Path(sys.argv[1]))
