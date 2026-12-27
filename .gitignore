@@ -17,9 +17,11 @@ node_modules/
 # By Pagefind: the search index
 pagefind/
 
-# By the publishing workflow and its scripts: the CV's PDF and the numbers for the visitor globe
+# By the publishing workflow and its scripts: the CV's PDF, the numbers for the visitor globe and the
+# dates of the conferences
 /cv/
 /visitors/
+/conferences/
 /data/visitors.json
 __pycache__/
 

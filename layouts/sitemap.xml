@@ -10,10 +10,14 @@
   {{- range $shown }}
     {{- with partial "last-change.html" . }}{{ if .After $latest }}{{ $latest = . }}{{ end }}{{ end }}
   {{- end }}
-  {{- /* Blocks with a `username` show the profile in data/authors/, whose date build.yml passes on. */}}
+  {{- /* Blocks with a `username` show the profile in data/authors/, whose date build.yml passes on.
+         The conferences have the date of the nightly update that last changed them. */}}
   {{- range .Params.sections }}
-    {{- if and (index (.content | default dict) "username") site.Params.profilechanged }}
-      {{- with time.AsTime site.Params.profilechanged }}{{ if .After $latest }}{{ $latest = . }}{{ end }}{{ end }}
+    {{- $changed := "" }}
+    {{- if index (.content | default dict) "username" }}{{ $changed = site.Params.profilechanged }}{{ end }}
+    {{- if eq .block "conferences" }}{{ $changed = hugo.Data.conferences.updated }}{{ end }}
+    {{- if $changed }}
+      {{- with time.AsTime $changed }}{{ if .After $latest }}{{ $latest = . }}{{ end }}{{ end }}
     {{- end }}
   {{- end }}
   {{- return $latest }}

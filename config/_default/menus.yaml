@@ -24,3 +24,6 @@ main:
   - name: Service
     url: service/
     weight: 60
+  - name: Conferences
+    url: conferences/
+    weight: 70

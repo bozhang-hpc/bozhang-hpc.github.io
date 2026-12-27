@@ -2,7 +2,7 @@
 
 The source of <https://www.bozhang-hpc.com/>. It is built with the [Hugo Blox Academic CV template](https://github.com/HugoBlox/hugo-theme-academic-cv), styled in Michigan Tech gold and black, and published with GitHub Pages.
 
-**Contents:** [Updating the website](#updating-the-website) · [Where things live](#where-things-live) · [Publishing](#publishing) · [CV](#cv) · [Visitor globe](#visitor-globe) · [If something stops working](#if-something-stops-working) · [License](#license)
+**Contents:** [Updating the website](#updating-the-website) · [Where things live](#where-things-live) · [Publishing](#publishing) · [CV](#cv) · [Visitor globe](#visitor-globe) · [Conferences](#conferences) · [If something stops working](#if-something-stops-working) · [License](#license)
 
 ## Updating the website
 
@@ -24,7 +24,7 @@ The source of <https://www.bozhang-hpc.com/>. It is built with the [Hugo Blox Ac
 
 To take back a change that is already online, run `git revert <commit>` and push again.
 
-The preview differs from the published site in two ways: search finds nothing, and the visitor globe shows sample numbers.
+The preview differs from the published site in three ways: search finds nothing, the visitor globe shows sample numbers, and the conferences have the dates in `data/conferences.json` instead of last night's.
 
 On a new computer, install Hugo extended 0.162.0, Go, Node.js 22 or newer, and pnpm 10, then run `pnpm install` once.
 
@@ -40,6 +40,7 @@ On a new computer, install Hugo extended 0.162.0, Go, Node.js 22 or newer, and p
 | Courses | `content/teaching/<year>-<term>-<number>/` |
 | Students | `content/students.md` |
 | Service | `content/service.md` |
+| Conferences | `scripts/conferences.py` and `content/conferences.md`, see [Conferences](#conferences) |
 | CV | on Overleaf, see [CV](#cv) |
 | Menu | `config/_default/menus.yaml` |
 | Logos | `assets/media/icons/custom/` |
@@ -61,7 +62,7 @@ Everything in a paper's, project's or course's folder is published with the page
 [deploy.yml](.github/workflows/deploy.yml) builds the site and puts it online
 
 - after every push to `master`,
-- every night at about 3:30 am Eastern (4:30 am in summer), if the CV or the number of visits has changed, and
+- every night at about 3:30 am Eastern (4:30 am in summer), if the CV, the number of visits or the dates of the conferences have changed, and
 - when you click **Run workflow** under **Actions > Publish website**.
 
 If the build fails, the site online stays as it was.
@@ -113,6 +114,26 @@ The last section of the home page shows where visits come from. [GoatCounter](ht
 - **Borders** (`assets/js/visitors-borders.json`): the land borders in the [UN's simplified geodata](https://geoportal.un.org/), so that the globe agrees with the UN's maps. Dashed lines are the ones that the UN marks as not final. For non-commercial use only.
 - **Positions of the dots** (`scripts/visitors-places.json`): [Natural Earth](https://www.naturalearthdata.com/), public domain.
 
+## Conferences
+
+The [Conferences page](https://www.bozhang-hpc.com/conferences/) lists the paper deadlines, dates and places of the main HPC conferences. Every night, [scripts/conferences.py](scripts/conferences.py) looks for changes:
+
+- **Most conferences** are in [ccf-deadlines](https://github.com/ccfddl/ccf-deadlines), an open data set (MIT license) that volunteers update almost every day. It also knows the new address of a conference that moves to another one each year.
+- **ISC, HiPC, eScience and PASC** aren't in it. Their addresses stay the same, so the dates come from their own websites.
+- **Extensions** can take months to reach the data set. So from 30 days before a deadline until 14 days after it, the script also looks at the conference's website. It accepts a later date only if the old one is struck out or stands right before it, or if the text says that the deadline was extended.
+- **What can't be read** stays as it is online.
+
+To change the list:
+
+- **Add a conference:** if it has a file [in the data set](https://github.com/ccfddl/ccf-deadlines/tree/main/conference), add a line to `DATA_SET` at the top of the script. If not, add its website to `WEBSITES`, or enter it by hand.
+- **Drop a conference:** delete its line there.
+- **Enter something by hand:** add it to `extra` in `content/conferences.md`. Such an entry disappears by itself once the nightly update finds the conference. With `rounds` (its deadlines), it stays and replaces what the update found, which also corrects a wrong date.
+- **Update the copy in this repository**, which the preview shows:
+
+  ```bash
+  scripts/conferences.py data/conferences.json
+  ```
+
 ## If something stops working
 
 GitHub sends an email when a run fails, and the run's page under **Actions** says why:
@@ -121,6 +142,8 @@ GitHub sends an email when a run fails, and the run's page under **Actions** say
 - **The CV did not build.** The message gives the file and line. The workflow uses pdfLaTeX, so set the project's compiler on Overleaf to pdfLaTeX to see the same result there.
 - **The finished CV shows a phone number.** The number is written in a way that [scripts/cv_phone.py](scripts/cv_phone.py) doesn't recognize, so nothing was published. Write it as in +1 (906) 555-0100.
 - **GoatCounter refused the API key.** Create a new one as described above, then update the secret `GOATCOUNTER_TOKEN`. Until then, the globe keeps the numbers that are online.
+- **A conference can't be read.** Its file in ccf-deadlines was moved or has a mistake in it, and its dates stay as they are. If it isn't fixed there after a few days, look for the file's new name and change it in `DATA_SET` at the top of [scripts/conferences.py](scripts/conferences.py).
+- **The list on the website can't be read.** The nightly update of the conferences compares its dates with the list online. This should pass by itself.
 - **GitHub says that the scheduled workflow is or will be disabled.** Open **Actions > Publish website** and click **Enable workflow**.
 
 The branch `old-site` holds the website that this one replaced in December 2026.

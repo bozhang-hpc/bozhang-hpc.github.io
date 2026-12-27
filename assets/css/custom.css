@@ -102,6 +102,13 @@ a.bg-gradient-to-r.from-primary-600.to-secondary-600:hover {
 .nav-link.active { color: var(--color-primary-500); }
 .nav-link:hover { color: var(--color-primary-300); }
 
+/* The eight tabs share one line in every window that is wide enough for the full menu */
+@media (min-width: 1024px) and (max-width: 1179.98px) {
+  #nav-menu { margin-left: 0.75rem; }
+  #nav-menu > li { margin-inline: 0; }
+  #nav-menu .nav-link { padding-inline: 0.4rem; font-size: 0.95rem; }
+}
+
 /* Footer: the kit defines the theme pack's footer colors (--hb-color-footer-*)
    but never applies them, so do it here to get a black MTU footer in both modes */
 .page-footer {
@@ -544,6 +551,78 @@ main:has(.course-type) > h1 { font-size: 1.5rem; line-height: 1.3; text-wrap: ba
 @media (min-width: 700px) {
   main:has(.course-type) > h1 { font-size: 1.875rem; }
   main:has(.course-type) .prose h3 { font-size: 1.5rem; line-height: 1.3; }
+}
+
+/* Conferences page (content/conferences.md, layouts/_partials/hbx/blocks/conferences/block.html): a table
+   per year. The rows with an open deadline are pale gold, and the days left are in black and gold */
+.conf-note, .conf-missing { font-size: 0.95rem; color: #6b7280; }
+.conf-note { margin-block: 0 1.5rem; text-align: center; text-wrap: balance; }
+.conf-note a { text-decoration: underline; text-decoration-color: var(--color-primary-500); text-underline-offset: 3px; }
+.conf-missing { margin-top: 0.75rem; }
+.conf-year, .conf-past > summary {
+  width: fit-content;
+  margin: 1.5rem 0 0.75rem;
+  padding: 0.25rem 1rem;
+  border-radius: 4px;
+  background: #000;
+  color: #ffcd00;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+/* Past years: closed, their buttons share a line */
+.conf-past { display: inline-block; margin-right: 0.75rem; }
+.conf-past[open] { display: block; margin-right: 0; }
+.conf-past > summary { cursor: pointer; }
+.conf-past + .conf-note { margin-top: 2rem; }
+.conf {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e5e7eb;
+}
+.conf th { padding: 0.75rem 1rem; border-bottom: 2px solid #ffcd00; text-align: left; font-size: 0.85rem; font-weight: 600; }
+.conf td { padding: 0.6rem 1rem; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+.conf tr:last-child td { border-bottom: 0; }
+.conf-open { background: #fff7d1; }
+.conf-name { display: inline-flex; align-items: center; gap: 0.5rem; }
+.conf-name .pub-venue { width: 5.75rem; font-size: 14px; }
+.conf-name a:hover { filter: brightness(0.93); }
+.conf-left {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background: #000;
+  color: #ffcd00;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.conf-left[hidden] { display: none; }
+.conf small { display: block; font-size: 0.85rem; }
+.conf th, .conf small, .conf-closed { color: #6b7280; }
+.dark :is(.conf-note, .conf-missing, .conf th, .conf small, .conf-closed) { color: #9ca3af; }
+.dark :is(.conf-year, .conf-past > summary, .conf-left) { background: #ffcd00; color: #000; }
+.dark .conf { background: rgb(255 255 255 / 0.03); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+.dark .conf td { border-color: rgb(255 255 255 / 0.08); }
+.dark .conf-open { background: rgb(255 205 0 / 0.12); }
+@media (min-width: 768px) {
+  .conf td:nth-child(2), .conf td:nth-child(3) { white-space: nowrap; }
+}
+@media (min-width: 768px) and (max-width: 899.98px) {
+  .conf :is(th, td) { padding-inline: 0.75rem; }
+}
+/* Phones: a block per conference instead of a row */
+@media (max-width: 767.98px) {
+  .conf thead { display: none; }
+  .conf tr { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 0.75rem 1rem; }
+  .conf tr + tr { border-top: 1px solid #e5e7eb; }
+  .dark .conf tr + tr { border-color: rgb(255 255 255 / 0.08); }
+  .conf td { padding: 0; border: 0; }
+  .conf td:nth-child(-n + 2) { grid-column: 1 / -1; }
+  .conf td:nth-child(n + 3) { font-size: 0.9rem; }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

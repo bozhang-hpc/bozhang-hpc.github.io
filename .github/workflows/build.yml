@@ -18,6 +18,10 @@ on:
         description: 'Add the numbers that the `visitors` job in deploy.yml handed over'
         type: boolean
         default: false
+      conferences:
+        description: 'Use the dates that the `conferences` job in deploy.yml handed over'
+        type: boolean
+        default: false
     secrets:
       HUGO_BLOX_LICENSE:
         required: false
@@ -146,6 +150,14 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         name: visitors
+        path: data
+
+    # In place of data/conferences.json from the repository
+    - name: Use the latest dates of the conferences
+      if: inputs.conferences
+      uses: actions/download-artifact@v8
+      with:
+        name: conferences
         path: data
 
     - name: Build with Hugo
